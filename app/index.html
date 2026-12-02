@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>點點經期 TapCycle</title>
+<meta name="description" content="點點經期：點一下日期就記好，打開就知道下次經期哪天來。沒有廣告，不用帳號，資料只存在 Apple 的「健康」App。">
+<!-- 上架後加入 Smart App Banner：<meta name="apple-itunes-app" content="app-id=你的App ID"> -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE tender, calm everyday tool; few hues, lots of air
+   IDEA the app's own home screen: a milk-tea pocket calendar with one big countdown
+   PICTURE a phone showing the real home screen (countdown, averages, December calendar)
+   COLOUR milk-tea ground, cocoa ink, rose for period days, olive for fertile days
+   TYPE Noto Sans TC 700 for titles and numbers, 400 for text
+   LAYOUT title across the top; phone left, three plain statements right; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#e2c4ae,#2a1e18);--panel:light-dark(#efdccd,#3a2a22);--ink:light-dark(#3b2216,#f3e4d8);--soft:light-dark(#6d4a3a,#cdb3a2);--rose:light-dark(#a8435a,#e07d92);--olive:light-dark(#646b58,#9aa287);--line:light-dark(#c9a58e,#5a443a);--paper:light-dark(#fbf4ee,#1f1612)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Heiti TC",system-ui,sans-serif;overflow-x:clip}
+:root.en [lang=zh-Hant]{display:none}
+:root:not(.en) [lang=en]{display:none}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1160px;margin:0 auto}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:20px;padding-bottom:0}
+.brand{font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--rose)}
+.lang{display:flex;gap:4px;background:var(--panel);border-radius:999px;padding:4px}
+.lang button{font:500 15px/1 inherit;font-family:inherit;color:var(--ink);background:none;border:0;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lang button:focus-visible,.cta:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;letter-spacing:-.01em;margin:0 0 16px;text-wrap:balance}
+.lead{font-size:18px;color:var(--soft);max-width:36em;margin:0}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:center;margin-top:clamp(24px,4vw,48px)}
+.phone{justify-self:center;width:min(340px,100%);background:#1b1210;border-radius:46px;padding:12px;box-shadow:0 30px 60px -30px rgba(40,20,10,.55)}
+.screen{background:#dfbfa8;color:#3b2216;border-radius:36px;padding:44px 16px 22px;position:relative;overflow:hidden}
+.screen::before{content:"";position:absolute;top:12px;left:50%;width:96px;height:26px;margin-left:-48px;border-radius:20px;background:#1b1210}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.stats div+div{border-left:1px solid #c9a58e}
+.stats small{display:block;font-size:12px;color:#6d4a3a}
+.stats b{font-size:28px;line-height:1.2;white-space:nowrap}
+.stats b i{font-style:normal;font-size:13px;margin-left:2px}
+.stats .big{color:#8a3b1c}
+.legend{display:flex;justify-content:center;gap:14px;font-size:12px;margin:10px 0 14px;color:#6d4a3a}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.month{text-align:center;font-weight:700;font-size:15px;margin-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
+.cal .h{font-size:11px;color:#6d4a3a}
+.cal span{aspect-ratio:1;display:grid;place-items:center;border-radius:9px;line-height:1.1}
+.cal .o{color:#9b7a68}
+.cal .f{background:#646b58;color:#fff;font-weight:700}
+.cal .p{background:#a8435a;color:#fff;font-weight:700}
+.cal .t{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #3b2216}
+.cal .n{border:1.5px dashed #a8435a;background:#f6e4d6;color:#3b2216;font-weight:700}
+.cal em{display:block;font-style:normal;font-size:8px}
+.note{font-size:13px;color:var(--soft);text-align:center;margin:10px 0 0}
+.points{display:grid;gap:22px;margin:0;padding:0;list-style:none}
+.points li{border-top:1px solid var(--line);padding-top:16px}
+.points b{display:block;font-size:20px;line-height:1.3;margin-bottom:4px}
+.points p{margin:0;color:var(--soft)}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 20px;min-height:48px;font-weight:700;text-decoration:none}
+.cta small{font-weight:400;opacity:.8}
+.hint{font-size:12px;color:#6d4a3a;text-align:center;margin:12px 0 0}
+.src{font-size:13px;color:var(--soft)}
+.light{background:var(--paper)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.plan{border-radius:20px;padding:24px;background:var(--panel)}
+.plan h3{margin:0 0 4px;font-size:20px}
+.plan .tag{display:inline-block;font-size:13px;color:var(--soft);margin-bottom:12px}
+.plan ul{margin:0;padding-left:1.2em}
+.plan li{margin:6px 0}
+.plan.pay{background:color-mix(in srgb,var(--olive) 22%,var(--paper))}
+.warn{border-left:4px solid var(--rose);padding:6px 0 6px 18px;margin-top:28px}
+.warn b{display:block;font-size:18px}
+.priv p{margin:0 0 12px;max-width:38em}
+.support p{margin:0 0 10px}
+footer{font-size:13px;color:var(--soft)}
+footer p{margin:6px 0}
+@media(max-width:760px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.phone{order:0}}
+@media(prefers-reduced-motion:no-preference){.cal .n{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{background:#efcfd5}}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:clamp(28px,4vw,56px)">
+ <div class="wrap">
+  <nav>
+   <div class="brand"><span class="dot" aria-hidden="true"></span><span lang="zh-Hant">點點經期</span><span lang="en">TapCycle</span></div>
+   <div class="lang" role="group" aria-label="Language">
+    <button id="b-zh" type="button" aria-pressed="true">中文</button>
+    <button id="b-en" type="button" aria-pressed="false">English</button>
+   </div>
+  </nav>
+  <div class="hero">
+   <div>
+    <h1><span lang="zh-Hant">點一下就記好，<br>打開就知道下次哪天來。</span><span lang="en">Tap once to log. Open it to see your next period.</span></h1>
+    <p class="lead"><span lang="zh-Hant">月經來的那天，在月曆上點一下日期，就記好了。點錯再點一次就取消。沒有廣告，不用帳號，資料只存在 Apple 的「健康」App。</span><span lang="en">On the day your period comes, tap the date. Tap again to undo. No ads, no account, and your data stays in the Apple Health app.</span></p>
+    <span class="cta" role="note"><span lang="zh-Hant">即將在 App Store 上架</span><span lang="en">Coming soon to the App Store</span> <small>iPhone · Apple Watch</small></span>
+   </div>
+   <figure style="margin:0">
+    <div class="phone" role="img" aria-label="首頁：距離下次 17 天，平均週期 29 天，平均經期 5 天，下面是 2026 年 12 月的月曆">
+     <div class="screen">
+      <div class="stats">
+       <div><small lang="zh-Hant">距離下次</small><small lang="en">Next period in</small><b class="big">17<i lang="zh-Hant">天</i><i lang="en">days</i></b></div>
+       <div><small lang="zh-Hant">平均週期</small><small lang="en">Avg. cycle</small><b>29<i lang="zh-Hant">天</i><i lang="en">days</i></b></div>
+       <div><small lang="zh-Hant">平均經期</small><small lang="en">Avg. period</small><b>5<i lang="zh-Hant">天</i><i lang="en">days</i></b></div>
+      </div>
+      <div class="legend"><span style="--c:#a8435a"><span lang="zh-Hant">已記錄</span><span lang="en">Logged</span></span><span style="--c:#646b58"><span lang="zh-Hant">易孕期</span><span lang="en">Fertile</span></span></div>
+      <div class="month"><span lang="zh-Hant">2026年12月</span><span lang="en">December 2026</span></div>
+      <div class="cal" id="cal"></div>
+      <p class="hint"><span lang="zh-Hant">月經來的那天，點一下日期。點錯再點一次。</span><span lang="en">On the day your period comes, tap the date. Tap again to undo.</span></p>
+     </div>
+    </div>
+    <figcaption class="note"><span lang="zh-Hant">畫面為示意，數字為範例。易孕期為一次購買解鎖的功能。</span><span lang="en">Illustration with sample numbers. Fertile window is a one-time unlock.</span></figcaption>
+   </figure>
+  </div>
+ </div>
+</header>
+
+<section class="band light">
+ <div class="wrap grid2">
+  <div>
+   <h2><span lang="zh-Hant">省力，是最重要的功能</span><span lang="en">Less effort is the main feature</span></h2>
+   <ul class="points">
+    <li><b lang="zh-Hant">一個畫面就是全部</b><b lang="en">One screen is the whole app</b><p lang="zh-Hant">上面是距離下次幾天、平均週期、平均經期，下面是月曆。不用點進任何選單。</p><p lang="en">Days to your next period, your average cycle and period on top, the calendar below. No menus.</p></li>
+    <li><b lang="zh-Hant">點一下日期就記好</b><b lang="en">Tap a date to log it</b><p lang="zh-Hant">點錯了，再點一次就取消。</p><p lang="en">Tapped the wrong day? Tap it again to undo.</p></li>
+    <li><b lang="zh-Hant">不打開 App 也能記</b><b lang="en">Log without opening the app</b><p lang="zh-Hant">桌面小工具和 Apple Watch 上都有「今天來了」，按一下就記好。</p><p lang="en">The home screen widget and Apple Watch both have a "Period today" button.</p></li>
+   </ul>
+  </div>
+  <div>
+   <h2><span lang="zh-Hant">預測怎麼算，說清楚</span><span lang="en">How the prediction works</span></h2>
+   <ul class="points">
+    <li><b lang="zh-Hant">記錄 2 次就開始預測</b><b lang="en">A prediction after 2 periods</b><p lang="zh-Hant">如果「健康」App 裡已經有經期紀錄，第一次打開就會讀進來。</p><p lang="en">If the Health app already has your periods, they are read in on first launch.</p></li>
+    <li><b lang="zh-Hant">用你最近 10 個週期的平均</b><b lang="en">Average of your last 10 cycles</b><p lang="zh-Hant">超過預測日還沒來，首頁會顯示「預測日已過」幾天。</p><p lang="en">If your period is late, the home screen shows how many days late.</p></li>
+    <li><b lang="zh-Hant">易孕期用 Apple 公開的算法</b><b lang="en">Fertile window by Apple's published method</b><p lang="zh-Hant">從預測的下次經期往前算 13 天，標出 6 天的易孕期。<span class="src">（<a href="https://support.apple.com/120356">Apple 說明</a>）</span></p><p lang="en">13 days before the predicted next period, a 6-day fertile window. <span class="src">(<a href="https://support.apple.com/120356">Apple</a>)</span></p></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2><span lang="zh-Hant">免費下載。沒有廣告，沒有訂閱。</span><span lang="en">Free to download. No ads. No subscription.</span></h2>
+  <div class="grid2">
+   <div class="plan">
+    <h3 lang="zh-Hant">免費</h3><h3 lang="en">Free</h3>
+    <span class="tag" lang="zh-Hant">沒有廣告</span><span class="tag" lang="en">No ads</span>
+    <ul lang="zh-Hant"><li>預測下次經期的開始和結束</li><li>點一下日期就記錄</li><li>讀寫 Apple 的「健康」App</li><li>中文和英文</li></ul>
+    <ul lang="en"><li>Next period start and end</li><li>Tap a date to log</li><li>Reads and writes the Apple Health app</li><li>Chinese and English</li></ul>
+   </div>
+   <div class="plan pay">
+    <h3 lang="zh-Hant">一次購買解鎖</h3><h3 lang="en">One-time unlocks</h3>
+    <span class="tag" lang="zh-Hant">買一次，一直用</span><span class="tag" lang="en">Buy once, keep it</span>
+    <ul lang="zh-Hant"><li>易孕期</li><li>桌面小工具</li><li>Apple Watch App 與錶面小工具</li><li>全部解鎖：一次買下以上全部</li></ul>
+    <ul lang="en"><li>Fertile window</li><li>Home screen widgets</li><li>Apple Watch app and complications</li><li>Unlock All: everything above in one purchase</li></ul>
+   </div>
+  </div>
+  <div class="warn">
+   <b lang="zh-Hant">點點經期不是避孕方法。</b><b lang="en">TapCycle is not birth control.</b>
+   <span lang="zh-Hant">易孕期只是用日期估計，不能用來避孕。Apple 也說經期追蹤不應該當作避孕方法（<a href="https://support.apple.com/120356">Apple 說明</a>）。本 App 不提供醫療診斷或建議。</span><span lang="en">The fertile window is an estimate from dates and cannot prevent pregnancy. Apple also says Cycle Tracking should not be used as birth control (<a href="https://support.apple.com/120356">Apple</a>). TapCycle does not give medical diagnosis or advice.</span>
+  </div>
+ </div>
+</section>
+
+<section class="band light priv" id="privacy">
+ <div class="wrap grid2">
+  <div>
+   <h2><span lang="zh-Hant">你的資料，只在 Apple 的「健康」App</span><span lang="en">Your data stays in the Apple Health app</span></h2>
+  </div>
+  <div>
+   <p lang="zh-Hant">點點經期只讀寫「健康」App 裡的月經資料，計算只在你的 iPhone 上進行。沒有帳號、沒有伺服器、沒有廣告，也不連網路。</p>
+   <p lang="en">TapCycle reads and writes only menstrual flow data in the Apple Health app, and every calculation stays on your iPhone. No account, no server, no ads, and no network use.</p>
+   <p lang="zh-Hant">不想用了？刪掉 App 就好，紀錄還在「健康」App 裡。</p>
+   <p lang="en">Want to stop? Delete the app. Your records stay in the Health app.</p>
+   <p><a href="https://xwilchen.github.io/yueshi-privacy/"><span lang="zh-Hant">閱讀隱私權政策</span><span lang="en">Read the privacy policy</span></a></p>
+  </div>
+ </div>
+</section>
+
+<section class="band support" id="support">
+ <div class="wrap grid2">
+  <h2><span lang="zh-Hant">需要幫忙？</span><span lang="en">Need help?</span></h2>
+  <div>
+   <p lang="zh-Hant">問題、建議或錯誤回報，請寫信給我們：</p>
+   <p lang="en">Questions, ideas or bugs? Email us:</p>
+   <p><a href="mailto:wilson@oneshelf.app">wilson@oneshelf.app</a></p>
+  </div>
+ </div>
+</section>
+
+<footer class="band light">
+ <div class="wrap">
+  <p><b lang="zh-Hant">點點經期</b><b lang="en">TapCycle</b> · <a href="https://xwilchen.github.io/yueshi-privacy/"><span lang="zh-Hant">隱私權政策</span><span lang="en">Privacy policy</span></a> · <a href="#support"><span lang="zh-Hant">支援</span><span lang="en">Support</span></a></p>
+  <p>Apple, the Apple logo, Apple Watch, and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries.</p>
+ </div>
+</footer>
+
+<script>
+{
+ const root=document.documentElement;
+ const bz=document.getElementById('b-zh'),be=document.getElementById('b-en');
+ const setLang=en=>{root.classList.toggle('en',en);root.lang=en?'en':'zh-Hant';bz.setAttribute('aria-pressed',String(!en));be.setAttribute('aria-pressed',String(en))};
+ const fromHash=()=>setLang(location.hash==='#en');
+ bz.addEventListener('click',()=>{if(location.hash==='#en')history.replaceState(null,'',location.pathname+location.search);setLang(false)});
+ be.addEventListener('click',()=>{location.hash='en';setLang(true)});
+ window.addEventListener('hashchange',()=>{if(location.hash==='#en'||location.hash==='')fromHash()});
+ fromHash();
+ const heads=['日','一','二','三','四','五','六'];
+ const headsEn=['S','M','T','W','T','F','S'];
+ const cells=[];
+ for(let d=29;d<=30;d++)cells.push({d,c:'o'});
+ for(let d=1;d<=31;d++){let c='';if(d>=1&&d<=6)c='f';if(d===2)c='f t';if(d===19)c='n';cells.push({d,c})}
+ for(let d=1;d<=9;d++)cells.push({d,c:'o'});
+ const cal=document.getElementById('cal');
+ cal.innerHTML=heads.map((h,i)=>'<span class="h"><span lang="zh-Hant">'+h+'</span><span lang="en">'+headsEn[i]+'</span></span>').join('')+
+  cells.map(x=>'<span class="'+x.c+'">'+x.d+(x.c==='f t'?'<em><span lang="zh-Hant">今天</span><span lang="en">today</span></em>':'')+(x.c==='n'?'<em><span lang="zh-Hant">下次</span><span lang="en">next</span></em>':'')+'</span>').join('');
+}
+</script>
+</body>
+</html>
