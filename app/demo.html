@@ -976,6 +976,8 @@ setLang("zh");
 setTheme(themeAt < THEMES.length ? themeAt : DEFAULT_THEME);
 </script>
 <script>
+// Demo: start with a calendar that has records, so a visitor can tap at once (wilson, 2026-12-09).
+load("full");
 // Demo: the landing page sets demo.html#en or #zh to pick the language.
 const demoLang = () => setLang(location.hash === "#en" ? "en" : "zh");
 if (location.hash === "#en") demoLang();
