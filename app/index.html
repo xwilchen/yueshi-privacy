@@ -79,6 +79,14 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;letter-spacing:-.01em;margi
 .warn b{display:block;font-size:18px}
 .priv p{margin:0 0 12px;max-width:38em}
 .support p{margin:0 0 10px}
+.pick{font:700 16px/1 inherit;font-family:inherit;margin-top:18px;min-height:48px;padding:0 22px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.pick.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.pick:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.price{margin:14px 0 0}
+.price b{font-size:22px}
+dialog{max-width:min(440px,92vw);border:0;border-radius:20px;padding:24px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(30,15,10,.5)}
+dialog h3{margin:0 0 8px;font-size:22px}
 footer{font-size:13px;color:var(--soft)}
 footer p{margin:6px 0}
 @media(max-width:760px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.phone{order:0}}
@@ -99,7 +107,7 @@ footer p{margin:6px 0}
    <div>
     <h1><span lang="zh-Hant">點一下就記好，<br>打開就知道下次哪天來。</span><span lang="en">Tap once to log. Open it to see your next period.</span></h1>
     <p class="lead"><span lang="zh-Hant">月經來的那天，在月曆上點一下日期，就記好了。再點會換經量，點過「多」就取消。沒有廣告，不用帳號，資料只存在 Apple 的「健康」App。</span><span lang="en">On the day your period comes, tap the date. Tap again to change the flow. One more tap after heavy undoes it. No ads, no account, and your data stays in the Apple Health app.</span></p>
-    <span class="cta" role="note"><span lang="zh-Hant">即將在 App Store 上架</span><span lang="en">Coming soon to the App Store</span> <small>iPhone · Apple Watch</small></span>
+    <a class="cta" href="#pricing"><span lang="zh-Hant">即將上架，看方案</span><span lang="en">Coming soon. See the plans</span> <small>iPhone · Apple Watch</small></a>
    </div>
    <figure style="margin:0">
     <div class="phone" role="img" aria-label="首頁：距離下次 17 天，平均週期 29 天，平均經期 5 天，下面是 2026 年 12 月的月曆">
@@ -142,7 +150,7 @@ footer p{margin:6px 0}
  </div>
 </section>
 
-<section class="band">
+<section class="band" id="pricing">
  <div class="wrap">
   <h2><span lang="zh-Hant">免費下載。沒有廣告，沒有訂閱。</span><span lang="en">Free to download. No ads. No subscription.</span></h2>
   <div class="grid2">
@@ -151,12 +159,15 @@ footer p{margin:6px 0}
     <span class="tag" lang="zh-Hant">沒有廣告</span><span class="tag" lang="en">No ads</span>
     <ul lang="zh-Hant"><li>預測下次經期</li><li>平均週期和平均經期</li><li>點一下日期就記錄經期、經量和行房</li><li>讀寫 Apple 的「健康」App</li><li>中文和英文</li></ul>
     <ul lang="en"><li>Next period prediction</li><li>Average cycle and period length</li><li>Tap a date to log your period, flow, and sex</li><li>Reads and writes the Apple Health app</li><li>Chinese and English</li></ul>
+    <button class="pick" type="button" data-plan="free"><span lang="zh-Hant">免費下載</span><span lang="en">Get it free</span></button>
    </div>
    <div class="plan pay">
     <h3 lang="zh-Hant">點點經期 Plus</h3><h3 lang="en">TapCycle Plus</h3>
     <span class="tag" lang="zh-Hant">一次付費，不是訂閱</span><span class="tag" lang="en">Pay once. Not a subscription.</span>
     <ul lang="zh-Hant"><li>易孕期</li><li>主畫面小工具</li><li>Apple Watch App 與錶面小工具</li></ul>
     <ul lang="en"><li>Fertile window</li><li>Home screen widgets</li><li>Apple Watch app and complications</li></ul>
+    <p class="price"><span lang="zh-Hant">一次付費 <b data-price-zh></b></span><span lang="en">One payment: <b data-price-en></b></span></p>
+    <button class="pick" type="button" data-plan="plus"><span lang="zh-Hant">購買 Plus</span><span lang="en">Buy Plus</span></button>
    </div>
   </div>
   <div class="warn">
@@ -192,6 +203,15 @@ footer p{margin:6px 0}
  </div>
 </section>
 
+<dialog id="soon" aria-labelledby="soon-title">
+ <h3 id="soon-title"><span lang="zh-Hant">點點經期還沒上架</span><span lang="en">TapCycle is not out yet</span></h3>
+ <p lang="zh-Hant">謝謝你想用！App 正在準備上架。寄一封信給我們，上架那天我們會回信通知你。信的標題已經幫你填好了。</p>
+ <p lang="en">Thank you for your interest! The app is not in the App Store yet. Send us an email, and we will reply on launch day. The subject is already filled in.</p>
+ <p><a class="cta" id="soon-mail" href="#"><span lang="zh-Hant">寄信，上架時通知我</span><span lang="en">Email me at launch</span></a></p>
+ <p class="src"><span lang="zh-Hant">我們只用你的 email 通知上架，不會給任何人。</span><span lang="en">We use your email only to tell you about the launch. We do not give it to anyone.</span></p>
+ <form method="dialog"><button class="pick ghost" type="submit"><span lang="zh-Hant">關閉</span><span lang="en">Close</span></button></form>
+</dialog>
+
 <footer class="band light">
  <div class="wrap">
   <p><b lang="zh-Hant">點點經期</b><b lang="en">TapCycle</b> · <a href="https://xwilchen.github.io/yueshi-privacy/"><span lang="zh-Hant">隱私權政策</span><span lang="en">Privacy policy</span></a> · <a href="#support"><span lang="zh-Hant">支援</span><span lang="en">Support</span></a></p>
@@ -209,6 +229,19 @@ footer p{margin:6px 0}
  be.addEventListener('click',()=>{location.hash='en';setLang(true)});
  window.addEventListener('hashchange',()=>{if(location.hash==='#en'||location.hash==='')fromHash()});
  fromHash();
+ // Pricing test (Buffer method): a click on a plan opens "not out yet". The email subject says which plan was clicked.
+ // The price of Plus is not decided yet. Change it here.
+ const PRICE={zh:'NT$180',en:'US$9.99'};
+ document.querySelectorAll('[data-price-zh]').forEach(e=>e.textContent=PRICE.zh);
+ document.querySelectorAll('[data-price-en]').forEach(e=>e.textContent=PRICE.en);
+ const soon=document.getElementById('soon'),mail=document.getElementById('soon-mail');
+ document.querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',()=>{
+  const plan=b.dataset.plan,en=root.classList.contains('en');
+  const subject='[TapCycle] '+(plan==='plus'?'Plus '+(en?PRICE.en:PRICE.zh):'Free')+' / '+(en?'en':'zh');
+  const body=en?'Please email me when TapCycle is in the App Store.':'點點經期上架時請通知我。';
+  mail.href='mailto:wilson@oneshelf.app?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  soon.showModal();
+ }));
  const heads=['日','一','二','三','四','五','六'];
  const headsEn=['S','M','T','W','T','F','S'];
  const cells=[];
