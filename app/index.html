@@ -31,7 +31,7 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:12px;paddi
 h1{font-size:clamp(44px,7vw,72px);line-height:1.05;font-weight:900;margin:0 0 14px}
 h1 em{font-style:normal;color:var(--coral)}
 .sub{font-size:22px;font-weight:700;margin:0 0 18px}
-.lead{margin:0 0 28px;font-size:17px;color:var(--soft);max-width:30em}
+.lead{margin:0;font-size:17px;color:var(--soft);max-width:30em}
 .play{position:relative;justify-self:center;width:min(400px,100%)}
 .play::before{content:"";position:absolute;left:50%;top:46%;width:130%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#ffd9c9;z-index:-1}
 .play iframe{display:block;width:100%;height:660px;border:0;background:transparent}
@@ -80,7 +80,6 @@ dialog p{margin:0 0 16px}
    <h1><span lang="zh-Hant">點一下，<br><em>就記好。</em></span><span lang="en">Tap once.<br><em>It's logged.</em></span></h1>
    <p class="sub"><span lang="zh-Hant">不用打開就知道下次哪天來。</span><span lang="en">Know when your next period comes, without opening the app.</span></p>
    <p class="lead"><span lang="zh-Hant">月經來的那天，在月曆上點一下日期。再點會換經量，點過「多」就取消。沒有廣告，不用帳號，資料只存在 Apple 的「健康」App。</span><span lang="en">On the day your period comes, tap the date on the calendar. Tap again to change the flow. One more tap after heavy removes it. No ads, no account. Your data stays only in the Apple Health app.</span></p>
-   <a class="btn" href="#pricing"><span lang="zh-Hant">即將上架，看方案</span><span lang="en">Coming soon. See plans</span></a>
   </div>
   <div class="play">
    <iframe id="demoFrame" src="demo.html#zh" title="點點經期試玩 / TapCycle demo"></iframe>
