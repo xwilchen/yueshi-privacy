@@ -87,6 +87,9 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;letter-spacing:-.01em;margi
 dialog{max-width:min(440px,92vw);border:0;border-radius:20px;padding:24px;background:var(--paper);color:var(--ink)}
 dialog::backdrop{background:rgba(30,15,10,.5)}
 dialog h3{margin:0 0 8px;font-size:22px}
+.demo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:center}
+.demo iframe{justify-self:center;width:min(400px,100%);height:660px;border:0;background:transparent}
+@media(max-width:760px){.demo{grid-template-columns:minmax(0,1fr)}}
 footer{font-size:13px;color:var(--soft)}
 footer p{margin:6px 0}
 @media(max-width:760px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.phone{order:0}}
@@ -128,6 +131,17 @@ footer p{margin:6px 0}
   </div>
  </div>
 </header>
+
+<section class="band light" id="demo">
+ <div class="wrap demo">
+  <div>
+   <h2><span lang="zh-Hant">先試玩看看</span><span lang="en">Try it here</span></h2>
+   <p class="lead"><span lang="zh-Hant">這是跟 App 一樣的畫面和操作。按「連接 Apple 健康」開始，跟著教學點日期就好。</span><span lang="en">This works like the app. Tap "Connect Apple Health" to start, then follow the tips and tap a date.</span></p>
+   <p class="src"><span lang="zh-Hant">試玩用的是範例資料，不連 Apple 健康，也不存任何東西。重新整理就會從頭開始。</span><span lang="en">The demo uses sample data. It does not connect to Apple Health and saves nothing. Reload to start again.</span></p>
+  </div>
+  <iframe id="demoFrame" src="demo.html" title="點點經期試玩 / TapCycle demo" loading="lazy"></iframe>
+ </div>
+</section>
 
 <section class="band light">
  <div class="wrap grid2">
@@ -223,7 +237,9 @@ footer p{margin:6px 0}
 {
  const root=document.documentElement;
  const bz=document.getElementById('b-zh'),be=document.getElementById('b-en');
- const setLang=en=>{root.classList.toggle('en',en);root.lang=en?'en':'zh-Hant';bz.setAttribute('aria-pressed',String(!en));be.setAttribute('aria-pressed',String(en))};
+ const demo=document.getElementById('demoFrame');
+ const setLang=en=>{root.classList.toggle('en',en);root.lang=en?'en':'zh-Hant';bz.setAttribute('aria-pressed',String(!en));be.setAttribute('aria-pressed',String(en));
+  demo.setAttribute('src',en?'demo.html#en':'demo.html#zh')};
  const fromHash=()=>setLang(location.hash==='#en');
  bz.addEventListener('click',()=>{if(location.hash==='#en')history.replaceState(null,'',location.pathname+location.search);setLang(false)});
  be.addEventListener('click',()=>{location.hash='en';setLang(true)});

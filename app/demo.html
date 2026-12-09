@@ -1,0 +1,983 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>點點經期 TapCycle 試玩</title>
+<style>
+/* Layout: one app screen. Wide: notes left, phone right. Narrow: phone first, notes below. */
+/* One look in light and dark mode. */
+:root {
+  --bg: #ffe8d6; --screen: #ddbea9; --fg: #3a2a1e; --muted: #5c4738; --line: #c9a68e; --accent: #74381d; --logged: #a8475a; --on-logged: #ffffff; --pred: #ffe8d6; --on-pred: #6e3f26; --edge: #a8475a; --fertile: #6b705c; --on-fertile: #ffffff; --focus: #3f4436;
+  --font-ui: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-num: ui-rounded, "SF Pro Rounded", -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+}
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 16px/1.5 var(--font-ui);
+  padding-block: 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+button { font: inherit; color: inherit; cursor: pointer }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px }
+.page { display: grid; gap: 28px; max-width: 900px; margin: 0 auto; justify-items: center }
+.phone { width: 100%; max-width: 400px; background: var(--screen);
+  border: 1px solid var(--line); border-radius: 32px; padding: 26px 16px 18px; display: grid; gap: 22px }
+
+.phone { position: relative; overflow: hidden }
+.app { display: grid; gap: 22px }
+.intro { min-height: 600px; display: grid; grid-template-rows: 1fr auto auto; justify-items: center; text-align: center }
+.intro[hidden] { display: none }
+.step { align-self: center; display: grid; justify-items: center; gap: 14px }
+.step h2 { margin: 10px 0 0; font: 700 26px/1.3 var(--font-num) }
+.step p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.7 }
+.pic { height: 72px; display: grid; place-items: center }
+.pic .day { width: 66px; max-width: none; height: 66px; border-radius: 16px; font-size: 26px; font-weight: 600 }
+.pic .day small { font-size: 12px }
+.pic svg { width: 44px; height: 44px; fill: var(--logged) }
+.main { min-height: 48px; padding: 0 24px; border: 0; border-radius: 14px; background: var(--logged); color: var(--on-logged); font-weight: 600 }
+.intro .main { width: 100%; min-height: 50px }
+.bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin-top: -8px }
+.icon { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); display: grid; place-items: center; border-radius: 50% }
+.icon svg { width: 22px; height: 22px }
+.bar .icon, .intro .icon { justify-self: end }
+.intro .icon { margin: 8px -8px -10px 0 }
+/* The tutorial: a dark layer with a hole over one control, and a box that explains it. */
+.coach { position: absolute; inset: 0; z-index: 5; cursor: default }
+.coach[hidden] { display: none }
+.hole { position: absolute; border-radius: 16px; box-shadow: 0 0 0 9999px #2a1d14cc; outline: 2px solid #fff; outline-offset: 2px; transition: all .25s ease-out; pointer-events: none }
+.hole.tap { animation: pulse 1.2s ease-in-out infinite }
+@keyframes pulse { 50% { outline-offset: 7px } }
+@media (prefers-reduced-motion: reduce) { .hole { transition: none } .hole.tap { animation: none } }
+.tip { position: absolute; left: 16px; right: 16px; background: var(--bg); border-radius: 16px; padding: 16px 16px 10px; box-shadow: 0 8px 28px #0005; display: grid; gap: 8px }
+.tip p { margin: 0; font-size: 16px; line-height: 1.6 }
+.tip .row { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.tip .count { color: var(--muted); font-size: 13px }
+.tip .skip { min-height: 44px; border: 0; background: none; color: var(--muted); font-size: 14px }
+.tip .main { min-height: 40px; padding: 0 18px }
+.tip .main[hidden] { display: none }
+.about .again { justify-self: start; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--screen) }
+.pill { justify-self: center; min-height: 36px; padding: 0 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); color: var(--accent); font-size: 14px; font-weight: 600 }
+.pill.off { visibility: hidden }
+.sheet.about { max-height: 92%; overflow: auto; position: relative; gap: 18px }
+.about h3 { margin: 0 0 6px; font-size: 17px }
+.about p, .about ol { margin: 0; font-size: 15px }
+.about ol { padding-left: 20px }
+.about a { color: var(--accent); font-weight: 600 }
+.about .ver { color: var(--muted); font-size: 13px }
+/* Drop-down menus for the language and the look (wilson, 2026-12-05). */
+.sel { position: relative; display: flex; align-items: center }
+.sel select { appearance: none; width: 100%; min-height: 44px; padding: 0 40px 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--chip, var(--bg)); color: var(--fg); font: inherit; font-size: 16px; cursor: pointer }
+.sel:has(.sw) select { padding-left: 46px }
+.sel::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none }
+.sel .sw { position: absolute; left: 12px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); pointer-events: none }
+.sel select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px }
+/* Settings switches (wilson, 2026-12-05). Later these two become paid features. */
+.opts { display: grid; gap: 14px }
+.about .opt { padding-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer }
+.opt span { display: grid; gap: 2px }
+.opt b { font-size: 16px }
+.opt small { color: var(--muted); font-size: 13px }
+.about .opt input { appearance: none; margin: 0; flex: none; width: 51px; height: 31px; border-radius: 16px; background: var(--line); position: relative; cursor: pointer; transition: background .2s }
+.about .opt input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: left .2s }
+.about .opt input:checked { background: var(--logged) }
+.about .opt input:checked::after { left: 22px }
+.about .opt input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px }
+.nosex #mode, .nosex .key .kl-sex, .nosex :is(.day .heart, .strip .hrt), .noflow .key .kl-flow { display: none }
+/* Frosted themes: a fine sand grain over the whole app screen. */
+.phone.grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: var(--grain, .6); mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>") }
+.about .close { position: absolute; top: 10px; right: 10px }
+.shade { position: absolute; inset: 0; background: #3a2a1e99; display: flex; align-items: flex-end }
+.sheet { width: 100%; background: var(--bg); border-radius: 24px 24px 0 0; padding: 22px 20px; display: grid; gap: 14px }
+.sheet h2 { margin: 0; font-size: 18px; line-height: 1.4; text-wrap: balance }
+.sheet .tag { margin: 0; font-size: 13px; color: var(--muted) }
+.sheet label { display: flex; justify-content: space-between; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line) }
+.sheet input { width: 24px; height: 24px; accent-color: var(--fertile) }
+.sheet .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.sheet .pair button { min-height: 48px; border-radius: 14px }
+.sheet .pair button:not(.main) { border: 1px solid var(--line); background: var(--screen) }
+
+.top { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; white-space: nowrap }
+.top div + div { border-left: 1px solid var(--line) }
+.top dt { color: var(--muted); font-size: 13px }
+.top dd { margin: 0; font: 700 28px/1.2 var(--font-num); font-variant-numeric: tabular-nums }
+.top dd small { font-size: 14px; font-weight: 600 }
+.top .next { color: var(--accent) }
+
+.month { display: flex; align-items: center; justify-content: space-between }
+.month h2 { margin: 0; font: 600 17px/1 var(--font-num) }
+.month h2 button { width: auto; height: 44px; padding: 0 12px; border-radius: 12px; font: inherit; display: inline-flex; align-items: center; gap: 6px }
+.month h2 button::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); opacity: .6 }
+/* The year and month picker. */
+.sheet.pick { gap: 16px }
+.pick .years { display: flex; align-items: center; justify-content: space-between }
+.pick .years strong { font: 600 19px/1 var(--font-num) }
+.pick .years button, .pick .done { width: 44px; height: 44px; border: 0; background: none; font-size: 22px; border-radius: 50% }
+.pick .months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px }
+.pick .months button { min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background: var(--screen); font: 500 16px/1 var(--font-num) }
+.pick .months button.now { border: 2px solid var(--accent); color: var(--accent); font-weight: 700 }
+.pick .months button[aria-pressed="true"] { background: var(--logged); border-color: var(--logged); color: var(--on-logged) }
+.pick .row { display: flex; justify-content: space-between; align-items: center }
+.pick .row button { min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--accent); font-weight: 600 }
+.month button { touch-action: manipulation; width: 44px; height: 44px; border: 0; background: none; font-size: 22px; border-radius: 50% }
+.cal { display: grid; gap: 8px }
+/* The grid padding keeps the larger box of today inside the clip area. */
+.swipe { margin: 0 -8px -8px; overflow: hidden; touch-action: pan-y; cursor: grab }
+.track { display: flex; align-items: flex-start; transform: translateX(-100%) }
+.track.snap { transition: transform .22s ease-out }
+@media (prefers-reduced-motion: reduce) { .track.snap { transition: none } }
+.grid { padding: 0 8px 8px; flex: 0 0 100%; min-width: 0; align-content: start; user-select: none; -webkit-user-select: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 4px; justify-items: center }
+.grid .wd { font-size: 12px; color: var(--muted); padding-block: 4px }
+.day { width: 100%; max-width: 44px; height: 46px; border: 2px solid transparent; border-radius: 14px; background: none; padding: 0;
+  display: grid; align-content: center; justify-items: center; line-height: 1.1;
+  font: 500 16px/1.1 var(--font-num); font-variant-numeric: tabular-nums }
+.day small { font: 500 10px/1.2 var(--font-ui) }
+/* The flow dots are above the date, so the finger does not cover them (wilson, 2026-12-04). */
+.day .dots, .key .dots { font-size: 9px; letter-spacing: 1px; line-height: 1 }
+.day { position: relative }
+/* The heart sits on the top-right corner, tilted, and sticks out of the box. */
+.day .heart { position: absolute; top: -5px; right: -4px; z-index: 1; width: 18px; height: 18px; rotate: 20deg; fill: var(--logged); stroke: #fff; stroke-width: 3; paint-order: stroke; stroke-linejoin: round }
+/* The two modes use the same calendar. Only what a tap saves is different. */
+.mode { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 13px; background: var(--well, #0000000f) }
+.mode button { min-height: 40px; border: 0; border-radius: 10px; background: none; font-weight: 600; color: var(--muted) }
+.mode button[aria-pressed="true"] { background: var(--chip, var(--bg)); color: var(--fg); box-shadow: var(--chip-shadow, 0 1px 3px #0002) }
+.day.out { color: var(--muted); font-weight: 400 }
+.day.future { cursor: default }
+.day:active { transform: scale(.92) }
+.day.fertile { background: var(--fertile); color: var(--on-fertile) }
+.day.predicted { background: var(--pred); color: var(--on-pred); border: 2px dashed var(--edge) }
+.day.logged { background: var(--logged); color: var(--on-logged); font-weight: 600 }
+/* The outer ring keeps the larger box apart from its neighbors. */
+.day.today { scale: 1.25; font-weight: 800; box-shadow: inset 0 0 0 2px currentColor, 0 0 0 2px var(--screen) }
+
+/* The message uses the same place as the color key, so the screen does not jump. */
+.info { display: grid; align-items: center }
+.info > * { grid-area: 1 / 1 }
+.info.msg .key { visibility: hidden }
+.key { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 14px; font-size: 13px; color: var(--muted); white-space: nowrap }
+.key li { display: flex; align-items: center; gap: 6px }
+.key i { width: 12px; height: 12px; border-radius: 50% }
+.key .k-logged { background: var(--logged) }
+.key .k-fert { background: var(--fertile) }
+
+.toast { margin: 0; text-align: center; font-size: 13px; color: var(--muted) }
+
+.notes { width: 100%; max-width: 400px; display: grid; gap: 14px; align-content: start }
+.notes h1 { margin: 0; font-size: 22px; line-height: 1.3 }
+.notes p { margin: 0; color: var(--muted); font-size: 15px }
+.seg { display: flex; flex-wrap: wrap; gap: 8px }
+.seg button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--screen) }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg) }
+/* Widget and Apple Watch designs. Sizes (pt) from Apple HIG Widgets: iPhone 430x932 and Apple Watch 46mm. */
+.extras { width: 100%; max-width: 760px; display: grid; gap: 14px; justify-items: start }
+.extras h2 { margin: 12px 0 0; font-size: 20px }
+.extras p { margin: 0; color: var(--muted); font-size: 15px }
+.wall { justify-self: stretch; overflow-x: auto; min-height: 440px; border-radius: 28px; padding: 28px 16px; display: grid; place-items: center; background: linear-gradient(160deg, #b98a6e, #6e4a3a) }
+.wall.lock { background: linear-gradient(160deg, #3c4a5e, #1b2230); align-content: start; gap: 18px }
+.wall .clock { color: #fff; font: 600 64px/1 var(--font-num); text-align: center }
+.wall .date { color: #fffc; font-size: 17px; text-align: center; margin-bottom: -10px }
+.w { background: var(--screen); color: var(--fg); border-radius: 22px; padding: 16px; overflow: hidden; display: grid; box-shadow: 0 6px 20px #0003 }
+.w.s { width: 170px; height: 170px }
+.w.m { width: 364px; height: 170px }
+.w.l { width: 364px; height: 382px }
+.w .lab { font-size: 13px; color: var(--muted); line-height: 1.2 }
+.w .big { font: 700 44px/1 var(--font-num) }
+.w .big small { font-size: 16px; font-weight: 600 }
+.w .accent { color: var(--accent) }
+.w .go { min-height: 40px; border: 0; border-radius: 12px; background: var(--logged); color: var(--on-logged); font: 600 15px/1 var(--font-ui) }
+.w .go.done { background: var(--pred); color: var(--on-pred); border: 2px dashed var(--edge) }
+.strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center }
+.strip span { height: 34px; border-radius: 9px; display: grid; place-items: center; align-content: center; font: 500 13px/1 var(--font-num); position: relative }
+.strip .dots { font-size: 7px; letter-spacing: 1px; line-height: 1; font-style: normal; margin-bottom: 1px }
+/* The same tilted heart as the app calendar, made smaller. */
+.strip .hrt { position: absolute; top: -4px; right: -3px; width: 11px; height: 11px; rotate: 20deg; fill: var(--logged); stroke: #fff; stroke-width: 3; paint-order: stroke; z-index: 1 }
+.gorow { display: grid; gap: 4px }
+.go small { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; opacity: .85 }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.go.sex { background: var(--chip, #fff) !important; color: var(--fg) !important; border: 1px solid var(--line) !important }
+.go.sex.on { background: var(--logged) !important; color: var(--on-logged) !important; border-color: var(--logged) !important }
+.wscreen .go.sex { background: #333 !important; color: #fff !important; border: 0 !important }
+.wscreen .go.sex.on { background: var(--logged) !important }
+.wscreen .btns { grid-template-columns: 1fr; gap: 8px }
+/* Watch pages 4 and 5: the same Period / Sex switch as the iPhone app. */
+.wmode { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; border-radius: 14px; background: #333 }
+.wmode button { min-height: 26px; border: 0; border-radius: 12px; background: none; color: #fffa; font: 600 12px/1 var(--font-ui) }
+.wmode button[aria-pressed="true"] { background: var(--logged); color: #fff }
+.wscreen [data-day] { cursor: pointer }
+.wscreen .btns .go { min-height: 46px }
+.strip .wd { height: auto; font-size: 11px; color: var(--muted) }
+.c-logged { background: var(--logged); color: var(--on-logged) }
+/* The flow: the box fills from the bottom: light 1/3, medium 2/3, heavy full. The top has no color, only a thin line (wilson, 2026-12-04). */
+:is(.day.logged, .strip .c-logged, .k-fill)[data-f] { --p: 0%; background: linear-gradient(to top, var(--logged) var(--p), transparent var(--p)); color: var(--fg) }
+.day.logged[data-f] { border-color: var(--logged) }
+:is(.strip .c-logged, .k-fill)[data-f] { box-shadow: inset 0 0 0 1.5px var(--logged) }
+.watch .strip .c-logged[data-f] { color: #fff }
+:is(.day.logged, .strip .c-logged, .k-fill)[data-f="1"] { --p: 33% }
+:is(.day.logged, .strip .c-logged)[data-f="2"] { --p: 67%; color: var(--on-logged) }
+:is(.day.logged, .strip .c-logged)[data-f="3"] { --p: 100%; color: var(--on-logged) }
+.k-fill { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px }
+.c-fertile { background: var(--fertile); color: var(--on-fertile) }
+.c-predicted { background: var(--pred); color: var(--on-pred); outline: 2px dashed var(--edge); outline-offset: -2px }
+.c-today { font-weight: 800 !important; box-shadow: inset 0 0 0 2px currentColor }
+.ring { --p: 0; width: 100%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--logged) calc(var(--p) * 1%), #0001 0) }
+.ring > div { width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--screen); display: grid; place-items: center; align-content: center; text-align: center }
+.acc { color: #fff; display: grid; place-items: center; text-align: center }
+.acc.circ { width: 76px; height: 76px; border-radius: 50%; background: #fff2 }
+.acc.rect { width: 172px; height: 76px; border-radius: 14px; background: #fff2; justify-items: start; padding: 8px 12px; text-align: left; align-content: center }
+.acc.inline { width: 257px; height: 26px; font-size: 15px }
+.watch { width: 236px; height: 284px; border-radius: 64px; background: #2b2b2b; padding: 18px 14px; box-shadow: 0 8px 24px #0004 }
+.wscreen { width: 208px; height: 248px; border-radius: 48px; background: #000; color: #fff; overflow: hidden; display: grid; padding: 14px 12px; font-size: 15px; position: relative }
+.wscreen .lab { font-size: 13px; color: #fffa }
+.wscreen .big { font: 700 46px/1 var(--font-num) }
+.wscreen .big small { font-size: 16px }
+.wscreen .pink { color: #f08aa0 }
+.wscreen .go { min-height: 56px; border: 0; border-radius: 28px; background: var(--logged); color: #fff; font: 600 17px/1 var(--font-ui) }
+.wscreen .go.done { background: #333; color: #fff }
+.wscreen .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 2px; border-bottom: 1px solid #fff2 }
+.wscreen .strip span { height: 30px; border-radius: 6px; font-size: 11px }
+.wscreen .strip .wd { color: #fff9; font-size: 10px }
+.wscreen .ring > div { background: #000 }
+.wscreen .ring { background: conic-gradient(#f08aa0 calc(var(--p) * 1%), #fff2 0) }
+.stack { border-radius: 20px; background: #1c1c1e; padding: 10px 12px; display: grid; gap: 4px }
+.face .time { font: 600 52px/1 var(--font-num); text-align: center; margin-top: 54px }
+.cmp { position: absolute; display: grid; place-items: center; color: #fff; text-align: center }
+.more-data { max-width: 560px; font-size: 14px; color: var(--muted); display: grid; gap: 6px }
+.more-data b { color: var(--fg) }
+.mock { width: 360px; max-width: 100%; min-height: 560px; background: var(--screen); color: var(--fg); border: 1px solid var(--line); border-radius: 28px; padding: 18px 14px; display: grid; align-content: start; gap: 12px; position: relative; overflow: hidden }
+.mock h3 { margin: 0; font: 700 18px/1.3 var(--font-num); text-align: center }
+.mock .lab { font-size: 13px; color: var(--muted) }
+.mcal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center }
+.mcal .wd { font-size: 11px; color: var(--muted) }
+.mcal .d { position: relative; height: 44px; border-radius: 10px; display: grid; place-items: center; align-content: center; font: 500 14px/1 var(--font-num) }
+.mcal .d.today { box-shadow: inset 0 0 0 2px currentColor; font-weight: 800 }
+.mcal .d.sel { outline: 3px solid var(--focus); outline-offset: 1px }
+.mcal .dots { font-size: 7px; letter-spacing: 1px; line-height: 1; margin-top: 3px }
+.chips { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px }
+.chips span { min-height: 44px; padding: 0 6px; border-radius: 12px; display: grid; place-items: center; border: 1px solid var(--line); background: #fff6; font-weight: 600 }
+.chips span.on { background: var(--logged); color: var(--on-logged); border-color: var(--logged) }
+.msheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); border-radius: 22px 22px 0 0; padding: 16px 14px 22px; display: grid; gap: 10px; box-shadow: 0 -6px 20px #0002 }
+@media (min-width: 840px) { .extras { grid-column: 1 / -1; justify-self: center } }
+@media (min-width: 840px) {
+  .page { grid-template-columns: 340px 400px; justify-content: center; gap: 64px }
+  .notes { order: -1; padding-top: 24px }
+}
+
+/* Demo for the landing page: only the phone. Built from prototype/yueqi-prototype.html. */
+[hidden] { display: none !important }
+.notes, .extras { display: none !important }
+html, body { background: transparent !important; margin: 0 !important; padding: 0 !important }
+.page { display: block !important; max-width: 400px !important; padding: 0 !important; margin: 0 auto !important }
+</style>
+
+<div class="page">
+  <main class="phone" aria-label="點點經期 App 畫面" data-en-label="TapCycle app screen">
+   <section class="intro" id="intro" hidden>
+    <div class="step">
+      <div class="pic" aria-hidden="true"><span class="day predicted">19<small data-en="Next">下次</small></span></div>
+      <h2 data-en="TapCycle">點點經期</h2>
+      <p data-en="Predicts your next period and shows your fertile window.<br>Your data stays in Apple Health.">預測下次經期，標出易孕期。<br>資料只存在 Apple 健康。</p>
+    </div>
+    <button class="main" id="connect" type="button" data-en="Connect Apple Health">連接 Apple 健康</button>
+    <button class="icon" type="button" data-about aria-label="設定" data-en-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+   </section>
+   <div class="app" id="app">
+    <dl class="top" aria-live="polite">
+      <div><dt id="nextLabel"></dt><dd class="next" id="nextLeft"></dd></div>
+      <div><dt data-en="Avg. cycle">平均週期</dt><dd id="avgCycle"></dd></div>
+      <div><dt data-en="Avg. period">平均經期</dt><dd id="avgLength"></dd></div>
+    </dl>
+    <div class="info" id="info">
+      <ul class="key">
+        <li><i class="k-logged"></i><span data-en="Logged">已記錄</span></li>
+        <li><i class="k-fert"></i><span data-en="Fertile">易孕期</span></li>
+        <li class="kl-flow"><i class="k-fill" data-f="1"></i><span data-en="Flow">經量</span></li>
+        <li class="kl-sex"><span style="color:var(--logged)">♥</span><span data-en="Sex">行房</span></li>
+      </ul>
+      <p class="toast" id="toast" role="status"></p>
+    </div>
+    <section class="cal">
+      <div class="mode" id="mode" role="group" aria-label="點日期時記錄" data-en-label="What a tap logs"><button type="button" data-mode="period" data-en="Period">經期</button><button type="button" data-mode="sex" data-en="Sex">行房</button></div>
+      <div class="month">
+        <button id="prev" type="button" aria-label="上個月" data-en-label="Previous month">‹</button>
+        <h2><button id="monthName" type="button" aria-haspopup="dialog"></button></h2>
+        <button id="nextM" type="button" aria-label="下個月" data-en-label="Next month">›</button>
+      </div>
+      <div class="swipe" id="swipe"><div class="track" id="track"></div></div>
+    </section>
+    <div class="bar">
+      <span></span>
+      <button class="pill off" id="goToday" type="button" data-en="Today">回到今天</button>
+      <button class="icon" type="button" data-about aria-label="設定" data-en-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </div>
+   </div>
+   <div class="shade" id="shade" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <p class="tag" data-en="Sample only. Apple shows the real screen.">示意圖。真的畫面由 Apple 提供。</p>
+      <h2 id="sheetTitle" data-en="Allow this app to use Health data?">要讓這個 App 使用健康資料嗎？</h2>
+      <label><span data-en="Write menstrual flow">寫入月經紀錄</span><input type="checkbox" id="okWrite" checked></label>
+      <label><span data-en="Read menstrual flow">讀取月經紀錄</span><input type="checkbox" id="okRead" checked></label>
+      <label><span data-en="Write sexual activity">寫入性行為紀錄</span><input type="checkbox" id="okSexW" checked></label>
+      <label><span data-en="Read sexual activity">讀取性行為紀錄</span><input type="checkbox" id="okSexR" checked></label>
+      <div class="pair"><button type="button" id="deny" data-en="Don’t Allow">不允許</button><button class="main" type="button" id="allow" data-en="Allow">允許</button></div>
+    </div>
+   </div>
+   <div class="coach" id="coach" hidden>
+    <div class="hole" id="hole"></div>
+    <div class="tip" id="tip" role="dialog" aria-modal="true" aria-live="polite">
+      <p id="tipText"></p>
+      <div class="row"><button class="skip" id="skip" type="button" data-en="Skip tutorial">跳過教學</button><span class="count" id="tipCount"></span><button class="main" id="tipNext" type="button">下一步</button></div>
+    </div>
+   </div>
+   <div class="shade" id="pickShade" hidden>
+    <div class="sheet pick" role="dialog" aria-modal="true" aria-label="選擇年月" data-en-label="Choose a month">
+      <div class="years">
+        <button id="yPrev" type="button" aria-label="上一年" data-en-label="Previous year">‹</button>
+        <strong id="pickYear" aria-live="polite"></strong>
+        <button id="yNext" type="button" aria-label="下一年" data-en-label="Next year">›</button>
+      </div>
+      <div class="months" id="pickMonths"></div>
+      <div class="row"><button id="pickToday" type="button" data-en="Today">回到今天</button><button id="pickClose" type="button" data-en="Close">關閉</button></div>
+    </div>
+   </div>
+   <div class="shade" id="aboutShade" hidden>
+    <div class="sheet about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+      <button class="icon close" id="aboutClose" type="button" aria-label="關閉" data-en-label="Close">✕</button>
+      <h2 id="aboutTitle" data-en="Settings">設定</h2>
+      <div><h3 data-en="Language">語言</h3><div class="sel"><select id="langApp" aria-label="語言" data-en-label="Language"><option value="zh">中文</option><option value="en">English</option></select></div></div>
+      <div class="opts">
+        <label class="opt"><span><b data-en="Log flow">記錄經量</b><small data-en="Off: a tap only logs or removes a period.">關閉：點日期只記錄或取消經期。</small></span><input type="checkbox" role="switch" id="flowOn" checked></label>
+        <label class="opt"><span><b data-en="Log sex">記錄行房</b><small data-en="Off: the Period / Sex switch and the hearts are hidden. Saved data stays in Apple Health.">關閉：不顯示「經期／行房」切換和愛心。已記錄的資料還在 Apple 健康。</small></span><input type="checkbox" role="switch" id="sexOn" checked></label>
+      </div>
+      <div><h3 data-en="Privacy">隱私權</h3>
+        <p data-en="TapCycle does not collect your data. It has no account, no server, and no ads. It goes online only to buy Plus from the App Store.">點點經期不收集你的資料。沒有帳號、沒有伺服器、沒有廣告。只有購買 Plus 時會連 App Store。</p>
+        <p data-en="TapCycle reads and writes only menstrual flow and sexual activity data in Apple Health. All calculations stay on this iPhone.">點點經期只讀寫 Apple 健康裡的「月經」和「性行為」資料。計算只在這支 iPhone 上進行。</p>
+        <p><a href="https://xwilchen.github.io/yueshi-privacy/" target="_blank" rel="noopener" data-en="Full privacy policy">完整隱私權政策</a></p></div>
+      <div><h3 data-en="Turn off Apple Health access">關閉 Apple 健康權限</h3>
+        <ol data-en="<li>Open the Health app.</li><li>Tap Summary, then tap your picture or initials.</li><li>Under Privacy, tap Apps.</li><li>Tap TapCycle, then turn off read and write access.</li>"><li>打開「健康」App。</li><li>點一下「摘要」，再點一下你的圖片或姓名縮寫。</li><li>在「隱私權」下方，點一下「App」。</li><li>點一下「點點經期」，關閉讀寫權限。</li></ol></div>
+      <div><h3 data-en="Delete records">刪除紀錄</h3><p data-en="On the calendar, tap the day until it is off (after heavy), or delete it in the Health app.">在月曆上一直點那天，點過「多」就會取消。也可以在「健康」App 裡刪除。</p></div>
+      <div><h3 data-en="Look">外觀</h3><div class="sel"><i class="sw" id="themeSw" aria-hidden="true"></i><select id="themes" aria-label="外觀" data-en-label="Look"></select></div></div>
+      <button class="again" id="again" type="button" data-en="Show the tutorial again">再看一次教學</button>
+      <p class="ver" data-en="Version 1.0">版本 1.0</p>
+    </div>
+   </div>
+  </main>
+
+  <aside class="notes">
+    <h1>點點經期原型</h1>
+    <p>資料是範例，不是真的紀錄。這個原型沒有連接 Apple 健康，重新整理就會從頭開始。</p>
+    <p>「設定」裡的「記錄經量」和「記錄行房」開關，以後會改成付費功能（wilson，2026-12-05）。現在都免費。</p>
+    <p>語言：</p>
+    <div class="seg" id="langSeg"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button></div>
+    <p>切換情況：</p>
+    <div class="seg" id="seg">
+      <button type="button" id="s-first" data-s="first">第一次打開</button>
+      <button type="button" id="s-full" data-s="full">有紀錄</button>
+      <button type="button" id="s-open" data-s="open">經期中</button>
+      <button type="button" id="s-fertile" data-s="fertile">正在易孕期</button>
+      <button type="button" id="s-today" data-s="today">預測當天</button>
+      <button type="button" id="s-late" data-s="late">過了預測日</button>
+      <button type="button" id="s-one" data-s="one">只有 1 次</button>
+      <button type="button" id="s-none" data-s="none">沒有紀錄</button>
+      <button type="button" id="s-nowrite" data-s="nowrite">不能寫入</button>
+    </div>
+  </aside>
+  <section class="extras" aria-label="小工具和 Apple Watch 設計">
+    <h2>小工具和手錶的按鈕</h2>
+    <p>經量的選項會改變所有小工具和手錶畫面上的按鈕。小工具不加行房按鈕。點按鈕會改上面 App 畫面的資料，所以可以一起看。</p>
+    <p><b>經量</b></p>
+    <div class="seg" id="bSeg">
+      <button type="button" data-b="A">A：每按一次換經量</button>
+      <button type="button" data-b="B">B：只記錄或取消（App 現在這樣）</button>
+    </div>
+    <p class="adnote" id="bNote"></p>
+    <p><b>行房（只有手錶）</b></p>
+    <div class="seg" id="xSeg">
+      <button type="button" data-x="0">沒有行房按鈕（App 現在這樣）</button>
+      <button type="button" data-x="1">手錶加一個「行房」按鈕</button>
+    </div>
+    <p class="adnote">月曆和 7 天的格子現在也會顯示經量的點和行房的愛心。</p>
+    <h2>小工具（iPhone）</h2>
+    <p>你選的 1 和 5。資料跟上面的「切換情況」一樣。</p>
+    <div class="seg" id="wSeg"></div>
+    <p class="adnote" id="wNote"></p>
+    <div class="wall" id="wWall"></div>
+    <h2>Apple Watch</h2>
+    <p>手錶 App 只有 2 頁：1（距離下次和記錄按鈕）和 5（月曆）。7 是智慧型堆疊小工具，9 是錶面上的小圖示。畫面大小是 46mm 錶（208×248 點）。</p>
+    <div class="seg" id="aSeg"></div>
+    <p class="adnote" id="aNote"></p>
+    <div class="watch"><div class="wscreen" id="aScreen"></div></div>
+    <h2>經量（10 種設計）</h2>
+    <div class="more-data">
+      <p><b>有數據的部分：</b>Apple 健康的「月經」資料可以存 未指定／少／中／多（iOS SDK：HKCategoryValueMenstrualFlow）。現在 App 存的是「未指定」。不用多要權限，因為還是同一種資料。</p>
+      <p><b>下面 10 種是我的建議（推論）。</b>每一種都寫了「怎麼記」和「怎麼看」。點一下記錄經期的方式都不變。範例資料是固定的：1–5 日有經期，6 日沒選經量。</p>
+    </div>
+    <div class="seg" id="mSeg"></div>
+    <p class="adnote" id="mNote"></p>
+    <div class="mock" id="mScreen"></div>
+  </section>
+</div>
+
+<script>
+// A day is a whole number: days since 1970-01-01. This avoids time zone errors.
+const DAY = 86400000;
+const toDay = (y, m, d) => Date.UTC(y, m, d) / DAY;
+const parts = n => { const x = new Date(n * DAY); return { y: x.getUTCFullYear(), m: x.getUTCMonth(), d: x.getUTCDate(), w: x.getUTCDay() }; };
+
+// Period days less than GAP days apart belong to one period. A period is finished after GAP - 1 days with no period.
+const GAP = 6;
+function group(days) {
+  const out = [];
+  for (const n of [...days].sort((a, b) => a - b)) {
+    const last = out[out.length - 1];
+    if (last && n - last.end < GAP) last.end = n; else out.push({ start: n, end: n });
+  }
+  return out;
+}
+
+// Same rules as CyclePrediction.swift.
+function averages(periods, today) {
+  const mean = a => a.length ? Math.round(a.reduce((s, x) => s + x, 0) / a.length) : null;
+  return {
+    cycle: mean(periods.slice(1).map((p, i) => p.start - periods[i].start).slice(-10)),
+    length: mean(periods.filter(p => today - p.end >= GAP).map(p => p.end - p.start + 1).slice(-10)),
+  };
+}
+
+function predict(periods, { cycle }) {
+  if (cycle == null) return null;
+  const nextStart = periods[periods.length - 1].start + cycle, fertileEnd = nextStart - 13;
+  return { nextStart, fertileStart: fertileEnd - 5, fertileEnd };
+}
+
+const now = new Date();
+const today = toDay(now.getFullYear(), now.getMonth(), now.getDate());
+
+// Days since the newest period started.
+const AGO = { full: 12, open: 2, fertile: 13, today: 29, late: 32, nowrite: 12 };
+function sample(kind) {
+  // Each day keeps the app that saved it. The newest period is from this app, the others are from another app.
+  const days = new Map(), add = (from, len, by = "app") => { for (let i = 0; i < len; i++) days.set(from + i, by); };
+  if (kind === "one") add(today - 12, 5);
+  if (kind in AGO) {
+    const cycles = [29, 28, 30, 29, 31, 28], lens = [5, 5, 6, 5, 5, 6, kind === "open" ? 3 : 5];
+    let s = today - AGO[kind] - cycles.reduce((a, b) => a + b, 0);
+    lens.forEach((len, i) => { add(s, len, i < 6 ? "other" : "app"); s += cycles[i] || 0; });
+  }
+  return days;
+}
+
+const $ = id => document.getElementById(id);
+// Language: "zh" or "en". L(zh, en) picks the text.
+let lang = "zh";
+const L = (zh, en) => lang === "en" ? en : zh;
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WD = () => L("日一二三四五六", "SMTWTFS");
+const md = n => { const p = parts(n); return L(`${p.m + 1}月${p.d}日`, `${MON[p.m]} ${p.d}`); };
+const ym = (y, m) => L(`${y}年${m + 1}月`, `${MONTH[m]} ${y}`);
+const dd = n => L(`${n} <small>天</small>`, `${n} <small>${n === 1 ? "day" : "days"}</small>`);
+const WORD = { "已記錄經期": "Period logged", "預測經期": "Predicted period", "易孕期": "Fertile window" };
+const W = w => L(w, WORD[w] || w);
+const nextLabel = (pr, left) => !pr ? L(`再記 ${days.size ? 1 : 2} 次`, `Log ${days.size ? 1 : 2} more`) : left > 0 ? L("距離下次", "Next period in") : left < 0 ? L("預測日已過", "Late by") : L("預計會來", "Due");
+let days = new Map(), view, canWrite; // days: every day with a period → the app that saved it
+// flow: day → 1 light, 2 medium, 3 heavy. A logged day with no entry has no flow given.
+let flow = new Map();
+// sex: days with sexual activity. mode: what a tap on a day saves, "period" or "sex".
+let sex = new Set(), mode = "period", canSex = true;
+// The two settings switches. Later these become paid features (wilson, 2026-12-05).
+let flowOn = true, sexOn = true;
+const FLOWWORD = () => ["", L("少", "Light"), L("中", "Medium"), L("多", "Heavy")];
+
+function load(k) {
+  const first = k === "first";
+  $("intro").hidden = !first; $("app").hidden = first; $("shade").hidden = true; $("intro").inert = false;
+  $("coach").hidden = true;
+  days = sample(k); canWrite = k !== "nowrite"; canSex = canWrite;
+  sex = new Set(days.size ? [today - 1, today - 3] : []);
+  setMode("period");
+  // Sample flow for the days this app saved.
+  flow = new Map(); let i = 0;
+  for (const n of [...days.keys()].sort((a, b) => a - b)) if (days.get(n) === "app") flow.set(n, [2, 3, 3, 2, 1, 1][i++] || 1);
+  const t = parts(today); view = { y: t.y, m: t.m };
+  for (const b of $("seg").children) b.setAttribute("aria-pressed", b.dataset.s === k);
+  idle(); render();
+}
+let timer;
+function say(t, stay) {
+  clearTimeout(timer);
+  $("toast").textContent = t;
+  $("info").classList.toggle("msg", !!t);
+  if (t && !stay) timer = setTimeout(idle, 3000);
+}
+const idle = () => say(days.size ? "" : flowOn ? L("月經來的那天，點一下日期，經量是「少」。再點會換成中、多，再點就取消。", "On the day your period comes, tap the date: light flow. Tap again for medium, heavy, then off.") : L("月經來的那天，點一下日期。再點一次就取消。", "On the day your period comes, tap the date. Tap again to undo."), true);
+
+function render() {
+  const periods = group(days.keys()), avg = averages(periods, today), pr = predict(periods, avg);
+
+  const put = (id, n) => { $(id).innerHTML = n == null ? "—" : dd(n); };
+  put("avgCycle", avg.cycle);
+  put("avgLength", avg.length);
+  const left = pr ? pr.nextStart - today : null;
+  if (left === 0) $("nextLeft").textContent = L("今天", "Today"); else put("nextLeft", left && Math.abs(left));
+  $("nextLabel").textContent = nextLabel(pr, left);
+
+  $("monthName").textContent = ym(view.y, view.m);
+  const tp = parts(today);
+  $("goToday").classList.toggle("off", view.y === tp.y && view.m === tp.m);
+  const t = $("track");
+  t.textContent = ""; t.className = "track"; t.style.transform = "";
+  for (const k of [-1, 0, 1]) t.append(monthGrid(k, pr));
+  const h = t.children[1].offsetHeight; t.style.height = h ? h + "px" : ""; // the height of the month shown
+}
+
+// k: -1 is the month before, 0 is the month shown, 1 is the month after. Only the weeks the month needs: 4 to 6 (wilson, 2026-12-04).
+function monthGrid(k, pr) {
+  const first = toDay(view.y, view.m + k, 1), gridStart = first - parts(first).w;
+  const nextFirst = toDay(view.y, view.m + k + 1, 1);
+  const g = document.createElement("div"); g.className = "grid"; g.inert = k !== 0;
+  for (const w of WD()) { const e = document.createElement("div"); e.className = "wd"; e.textContent = w; g.append(e); }
+  for (let n = gridStart; n < gridStart + Math.ceil((nextFirst - gridStart) / 7) * 7; n++) {
+    const b = document.createElement("button"), cls = ["day"], word = wordFor(n, pr);
+    b.type = "button";
+    if (word) cls.push({ "已記錄經期": "logged", "預測經期": "predicted", "易孕期": "fertile" }[word]);
+    if (n < first || n >= nextFirst) cls.push("out");
+    if (n > today) cls.push("future");
+    if (n === today) cls.push("today");
+    b.className = cls.join(" ");
+    b.dataset.n = n;
+    b.setAttribute("aria-pressed", days.has(n));
+    b.textContent = parts(n).d;
+    const f = flow.get(n);
+    if (days.has(n) && flowOn) b.dataset.f = f || 0;
+    const tag = n === today ? L("今天", "Today") : n > today && word === "預測經期" ? L("下次", "Next") : "";
+    if (tag) { const s = document.createElement("small"); s.textContent = tag; b.append(s); }
+    // A white outline keeps the heart clear on red, green and beige boxes.
+    if (sex.has(n)) b.insertAdjacentHTML("beforeend", '<svg class="heart" viewBox="-2 -2 28 28" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>');
+    b.setAttribute("aria-label", [md(n), n === today ? L("今天", "today") : "", W(word), days.has(n) && f && flowOn ? L(`經量${FLOWWORD()[f]}`, `${FLOWWORD()[f]} flow`) : "", sex.has(n) && sexOn ? L("行房", "sex") : ""].filter(Boolean).join(L("，", ", ")));
+    b.onclick = () => toggle(n, word);
+    g.append(b);
+  }
+  return g;
+}
+
+function wordFor(n, pr) {
+  if (days.has(n)) return "已記錄經期";
+  if (pr && n === pr.nextStart) return "預測經期";
+  if (pr && n >= pr.fertileStart && n <= pr.fertileEnd) return "易孕期";
+  return "";
+}
+
+// In the sex mode a tap adds or removes the heart of that day.
+function toggleSex(n) {
+  if (n > today) { say(L(`${md(n)}還沒到，不能記錄`, `${md(n)} is in the future. You cannot log it.`)); return; }
+  if (!canSex) { say(L("請到「健康」App 打開寫入權限", "Turn on write access in the Health app.")); return; }
+  if (sex.has(n)) { sex.delete(n); say(L(`${md(n)}：已取消行房`, `${md(n)}: sex removed`)); }
+  else { sex.add(n); say(L(`${md(n)}：行房 ♥`, `${md(n)}: sex ♥`)); }
+  render();
+  const b = document.querySelector(`.grid:not([inert]) [data-n="${n}"]`);
+  if (b) b.focus({ preventScroll: true });
+}
+function setMode(m) {
+  mode = m;
+  for (const b of $("mode").children) b.setAttribute("aria-pressed", b.dataset.mode === m);
+}
+for (const b of $("mode").children) b.onclick = () => { setMode(b.dataset.mode); say(m2t()); };
+const m2t = () => mode === "sex" ? L("點日期記錄行房，再點一次取消", "Tap a date to log sex. Tap again to undo.") : flowOn ? L("點日期記錄經期和經量", "Tap a date to log your period and flow.") : L("點日期記錄經期", "Tap a date to log your period.");
+// Design 2: each tap on a logged day changes the flow: light, medium, heavy, then off.
+// widget: the tap came from a widget or watch button, so the mode of the app screen does not matter.
+function toggle(n, word, cycle = true, widget = false) {
+  if (mode === "sex" && cycle && !widget) return toggleSex(n);
+  if (n > today) { say(word ? `${md(n)}${L("：", ": ")}${W(word)}` : L(`${md(n)}還沒到，不能記錄`, `${md(n)} is in the future. You cannot log it.`)); return; }
+  if (!canWrite) { say(L("請到「健康」App 打開寫入權限", "Turn on write access in the Health app.")); return; }
+  if (days.get(n) === "other") { say(L("其他 App 記的，請到「健康」App 改", "Another app saved this. Change it in the Health app.")); return; }
+  const f = flow.get(n) || 0;
+  if (days.has(n) && cycle && flowOn && f < 3) { flow.set(n, f + 1); say(L(`${md(n)}：經量${FLOWWORD()[f + 1]}`, `${md(n)}: ${FLOWWORD()[f + 1].toLowerCase()} flow`)); }
+  else if (days.has(n)) { days.delete(n); flow.delete(n); say(L(`${md(n)}：已取消`, `${md(n)}: removed`)); }
+  // The first tap is light flow (wilson, 2026-12-04).
+  else if (!flowOn) { days.set(n, "app"); say(L(`${md(n)}：有月經`, `${md(n)}: period logged`)); }
+  else { days.set(n, "app"); flow.set(n, 1); say(L(`${md(n)}：經量${FLOWWORD()[1]}`, `${md(n)}: ${FLOWWORD()[1].toLowerCase()} flow`)); }
+  render();
+  const b = document.querySelector(`.grid:not([inert]) [data-n="${n}"]`);
+  if (b) b.focus({ preventScroll: true });
+}
+
+const move = k => { const p = parts(toDay(view.y, view.m + k, 1)); view = { y: p.y, m: p.m }; render(); };
+
+// Slide one month (k is -1 or 1) or slide back (k is 0).
+let sliding = false;
+function slide(k) {
+  if (sliding) return;
+  sliding = true;
+  const t = $("track");
+  t.classList.add("snap");
+  t.style.transform = `translateX(${-100 - k * 100}%)`;
+  setTimeout(() => { sliding = false; if (k) move(k); else { t.className = "track"; t.style.transform = ""; } }, 240);
+}
+$("prev").onclick = () => slide(-1);
+$("nextM").onclick = () => slide(1);
+
+let drag = null, dragged = false;
+const sw = $("swipe");
+sw.addEventListener("pointerdown", e => { if (!sliding && e.isPrimary && e.button === 0) { drag = { x: e.clientX, y: e.clientY, on: false }; dragged = false; } });
+sw.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (!drag.on && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) { drag.on = dragged = true; sw.setPointerCapture(e.pointerId); }
+  if (drag.on) $("track").style.transform = `translateX(calc(-100% + ${dx}px))`;
+});
+sw.addEventListener("pointerup", e => {
+  if (drag && drag.on) { const dx = e.clientX - drag.x; slide(Math.abs(dx) > 50 ? (dx < 0 ? 1 : -1) : 0); }
+  drag = null;
+});
+sw.addEventListener("pointercancel", () => { if (drag && drag.on) slide(0); drag = null; });
+// A swipe must not count as a tap on a day.
+sw.addEventListener("click", e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+for (const b of $("seg").children) b.onclick = () => load(b.dataset.s);
+$("connect").onclick = () => { $("okWrite").checked = $("okRead").checked = $("okSexW").checked = $("okSexR").checked = true; $("shade").hidden = false; $("intro").inert = true; $("allow").focus(); };
+
+// The tutorial after the first connect. "tap" steps wait for a tap on the control in the hole.
+const todayBox = () => document.querySelector(`.grid:not([inert]) [data-n="${today}"]`);
+const COACH = [
+  { el: todayBox, tap: true, text: () => flowOn ? L("月經來的那天，點一下日期，經量是「少」。<br>試試看，點<b>今天</b>。", "On the day your period comes, tap the date. The flow is light.<br>Try it: tap <b>today</b>.") : L("月經來的那天，點一下日期。<br>試試看，點<b>今天</b>。", "On the day your period comes, tap the date.<br>Try it: tap <b>today</b>.") },
+  { el: todayBox, tap: 1, text: () => flowOn ? L("<b>再點一下</b>換經量。<br>試試看，把今天改成「中」。", "<b>Tap again</b> to change the flow.<br>Try it: set today to medium.") : L("<b>再點一下</b>就取消。<br>試試看，把今天取消。", "<b>Tap again</b> to undo.<br>Try it: undo today.") },
+  { el: todayBox, tap: 2, flow: true, text: () => L(`再點會變成「多」，點過「多」就取消。<br>點 <b>${coachLeft}</b> 下，把今天取消。`, `One more tap gives heavy. One more tap after heavy undoes it.<br>Tap <b>${coachLeft}</b> ${coachLeft === 1 ? "time" : "times"} to undo today.`) },
+  { el: () => $("mode").children[1], tap: 1, sex: true, text: () => L("要記行房，先點<b>「行房」</b>切換。", "To log sex, tap <b>Sex</b> first.") },
+  { el: () => $("mode").children[0], tap: 1, sex: true, text: () => L("現在點日期就是記行房，右上角會出現 ♥，兩種模式都看得到。<br>點<b>「經期」</b>切回來。", "Now a tap on a date logs sex. A ♥ shows in the corner in both modes.<br>Tap <b>Period</b> to switch back.") },
+  { el: () => document.querySelector(".top"), text: () => L("這裡是距離下次、平均週期和平均經期。<br>記錄 2 次以後就會算出來。", "Here you see the days to your next period, your average cycle, and your average period.<br>They show after you log 2 periods.") },
+  { el: () => document.querySelector(".bar [data-about]"), text: () => L("語言、經量和行房的開關、隱私權，在「設定」裡。", "Language, the flow and sex switches, and privacy are in Settings.") },
+];
+let coachAt = -1, coachLeft = 0; // coachLeft: taps still needed on a "tap" step
+function coach(i, same) {
+  // Skip the steps of a switch that is off.
+  while (COACH[i] && ((COACH[i].sex && !sexOn) || (COACH[i].flow && !flowOn))) i++;
+  coachAt = i;
+  if (!same && COACH[i]) coachLeft = +COACH[i].tap || 0;
+  if (i >= COACH.length) { $("coach").hidden = true; $("app").inert = false; return; }
+  const c = COACH[i], el = c.el(), ph = document.querySelector(".phone").getBoundingClientRect(), r = el.getBoundingClientRect();
+  $("coach").hidden = false; $("app").inert = true;
+  const pad = 6, top = r.top - ph.top - pad, h = r.height + pad * 2;
+  Object.assign($("hole").style, { left: `${r.left - ph.left - pad}px`, top: `${top}px`, width: `${r.width + pad * 2}px`, height: `${h}px` });
+  $("hole").classList.toggle("tap", !!c.tap);
+  $("tipText").innerHTML = c.text();
+  $("tipCount").textContent = `${i + 1} / ${COACH.length}`;
+  $("tipNext").hidden = !!c.tap;
+  $("tipNext").textContent = i === COACH.length - 1 ? L("知道了", "Got it") : L("下一步", "Next");
+  const tip = $("tip"), below = top + h / 2 < ph.height / 2;
+  tip.style.top = below ? `${top + h + 16}px` : "";
+  tip.style.bottom = below ? "" : `${ph.height - top + 16}px`;
+  (c.tap ? $("skip") : $("tipNext")).focus({ preventScroll: true });
+}
+function startCoach() { $("aboutShade").hidden = true; coach(canWrite && todayBox() && !days.has(today) ? 0 : COACH.length - 4); }
+// A tap inside the hole goes to the control under it.
+$("coach").addEventListener("click", e => {
+  const c = COACH[coachAt];
+  if (!c || !c.tap || $("tip").contains(e.target)) return;
+  const r = c.el().getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+  $("app").inert = false;
+  c.el().click();
+  if (--coachLeft > 0) coach(coachAt, true); else coach(coachAt + 1);
+});
+$("tipNext").onclick = () => coach(coachAt + 1);
+$("skip").onclick = () => coach(COACH.length);
+$("again").onclick = startCoach;
+// The year and month picker: tap the month name.
+let pickY;
+function showPick() {
+  const tp = parts(today);
+  $("pickYear").textContent = L(`${pickY}年`, `${pickY}`);
+  $("pickMonths").innerHTML = "";
+  for (let m = 0; m < 12; m++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = L(`${m + 1}月`, MON[m]);
+    if (pickY === tp.y && m === tp.m) b.className = "now";
+    b.setAttribute("aria-pressed", pickY === view.y && m === view.m);
+    b.onclick = () => { view = { y: pickY, m }; render(); closePick(); };
+    $("pickMonths").append(b);
+  }
+}
+const closePick = () => { $("pickShade").hidden = true; $("monthName").focus(); };
+$("monthName").onclick = () => { pickY = view.y; showPick(); $("pickShade").hidden = false; $("pickClose").focus(); };
+$("yPrev").onclick = () => { pickY--; showPick(); };
+$("yNext").onclick = () => { pickY++; showPick(); };
+$("pickClose").onclick = closePick;
+$("pickToday").onclick = () => { const p = parts(today); view = { y: p.y, m: p.m }; render(); closePick(); };
+$("pickShade").onclick = e => { if (e.target === $("pickShade")) closePick(); };
+$("goToday").onclick = () => { const p = parts(today); view = { y: p.y, m: p.m }; render(); };
+let aboutFrom;
+for (const b of document.querySelectorAll("[data-about]")) b.onclick = () => { aboutFrom = b; $("aboutShade").hidden = false; $("aboutClose").focus(); };
+$("aboutClose").onclick = () => { $("aboutShade").hidden = true; aboutFrom && aboutFrom.focus(); };
+function finish(read, write) { load(read ? (write ? "full" : "nowrite") : "none"); canWrite = write; canSex = $("okSexW").checked; startCoach(); }
+$("allow").onclick = () => finish($("okRead").checked, $("okWrite").checked);
+$("deny").onclick = () => finish(false, false);
+load("first");
+// Widget and Apple Watch designs. They use the same data as the app screen. The notes stay in Chinese; the product text follows the language.
+function st() {
+  const periods = group(days.keys()), avg = averages(periods, today), pr = predict(periods, avg);
+  const left = pr ? pr.nextStart - today : null, last = periods[periods.length - 1];
+  const fertile = !!pr && today >= pr.fertileStart && today <= pr.fertileEnd;
+  return { periods, avg, pr, left, fertile, logged: days.has(today),
+    cycleDay: last ? today - last.start + 1 : null,
+    label: nextLabel(pr, left),
+    num: !pr ? "—" : left === 0 ? L("今天", "Today") : dd(Math.abs(left)),
+    state: days.has(today) ? L("經期中", "On period") : fertile ? L("易孕期", "Fertile") : "" };
+}
+const sd = n => { const p = parts(n); return `${p.m + 1}/${p.d}`; };
+const cls = (n, pr) => ({ "已記錄經期": "c-logged", "預測經期": "c-predicted", "易孕期": "c-fertile" }[wordFor(n, pr)] || "") + (n === today ? " c-today" : "");
+// A day on a watch page that can be tapped, like a day in the iPhone app.
+const tapAttr = n => ` data-day="${n}" role="button" tabindex="0" aria-label="${md(n)}"`;
+// What a tap on a watch day saves. The watch has its own switch.
+let watchMode = "period";
+// Watch page 5: months after this month. The arrows or the Digital Crown change it.
+let watchMonth = 0;
+const wMonthName = () => { const p = parts(toDay(parts(today).y, parts(today).m + watchMonth, 1)); return L(`${p.y !== parts(today).y ? `${p.y}/` : ""}${p.m + 1}月`, `${MON[p.m]}${p.y !== parts(today).y ? ` ${p.y}` : ""}`); };
+const wArrow = (k, t) => `<button type="button" data-wmonth="${k}" aria-label="${k < 0 ? L("上個月", "Previous month") : L("下個月", "Next month")}" style="min-width:22px;min-height:26px;border:0;background:none;color:#fff;font:600 17px/1 var(--font-ui);padding:0">${t}</button>`;
+const wSwitch = () => !sexOn ? "" : `<div class="wmode">${[["period", L("經期", "Period")], ["sex", L("行房", "Sex")]].map(([m, t]) => `<button type="button" data-wmode="${m}" aria-pressed="${watchMode === m}">${t}</button>`).join("")}</div>`;
+const wHint = () => watchMode === "sex" ? L("點日期記錄行房", "Tap a date to log sex") : flowOn ? L("點日期記錄經期和經量", "Tap a date for period and flow") : L("點日期記錄經期", "Tap a date for period");
+function strip(from, count, pr, names = true, small = false, tap = false) {
+  let h = '<div class="strip">';
+  if (names) for (let n = from; n < from + 7; n++) h += `<span class="wd">${WD()[parts(n).w]}</span>`;
+  for (let n = from; n < from + count; n++) h += `<span class="${cls(n, pr)}"${days.has(n) && flowOn ? ` data-f="${flow.get(n) || 0}"` : ""}${tap ? tapAttr(n) : ""}>${dayIn(n, small)}</span>`;
+  return h + "</div>";
+}
+// k: months after this month (watch page 5 can show other months).
+function month(pr, small = false, tap = false, k = 0) {
+  const t = parts(toDay(parts(today).y, parts(today).m + k, 1)), first = toDay(t.y, t.m, 1), start = first - parts(first).w;
+  let h = '<div class="strip">';
+  for (const w of WD()) h += `<span class="wd">${w}</span>`;
+  const end = toDay(t.y, t.m + 1, 1);
+  for (let n = start; n < start + Math.ceil((end - start) / 7) * 7; n++) h += `<span class="${cls(n, pr)}"${days.has(n) && flowOn ? ` data-f="${flow.get(n) || 0}"` : ""} style="height:26px${parts(n).m !== t.m ? ";opacity:.4" : ""}"${tap ? tapAttr(n) : ""}>${dayIn(n, small)}</span>`;
+  return h + "</div>";
+}
+// The widget and watch buttons. btnMode "A": each tap changes the flow, like the app. "B": only log or remove.
+let btnMode = "B", sexBtn = false;
+const HEART = '<svg class="hrt" viewBox="-2 -2 28 28" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+const dayIn = (n, small) => `${parts(n).d}${sex.has(n) ? HEART : ""}`;
+function periodBtn(x) {
+  const f = flowOn ? flow.get(today) || 0 : 0;
+  if (!x.logged) return `<button type="button" class="go" data-log>${L("今天來了", "Period today")}</button>`;
+  // One button shows both: what today has now (big), and what a tap does (small). wilson, 2026-12-03.
+  const now = f ? L(`經量${FLOWWORD()[f]} `, `${FLOWWORD()[f]} flow `) + "●".repeat(f) + "○".repeat(3 - f) : L("有月經 ✓", "Period ✓");
+  const next = btnMode === "B" || !flowOn || f === 3 ? L("按一下取消", "Tap to remove") : L(`按一下 → ${FLOWWORD()[f + 1]}`, `Tap → ${FLOWWORD()[f + 1].toLowerCase()}`);
+  return `<button type="button" class="go${btnMode === "B" ? " done" : ""}" data-log>${now}<small>${next}</small></button>`;
+}
+const sexButton = () => `<button type="button" class="go sex${sex.has(today) ? " on" : ""}" data-sex>${sex.has(today) ? L("♥ 已記錄行房", "♥ Sex logged") : L("♡ 行房", "♡ Sex")}</button>`;
+// The line above the button: only sex, because the button shows the flow. Not shown when there is a sex button.
+const todayLine = () => sexOn && sex.has(today) ? `<div class="lab">${L("今天：行房 ♥", "Today: sex ♥")}</div>` : "";
+// small: the small widget. watch: a watch page. Only the watch can have the sex button (wilson, 2026-12-03: no sex button on widgets).
+// The short line of the small widget: only the heart.
+const todayShort = () => sexOn && sex.has(today) ? `<div class="lab">${L("今天 ♥", "Today ♥")}</div>` : "";
+const goBtn = (x, small, watch) => `<div class="gorow">${sexBtn && sexOn && watch ? "" : small ? todayShort() : todayLine()}${sexBtn && sexOn && watch ? `<div class="btns"${small ? ' style="grid-template-columns:1fr 40px"' : ""}>${periodBtn(x)}${small ? sexButton().replace(/>[^<]*<\/button>$/, `>${sex.has(today) ? "♥" : "♡"}</button>`).replace("<button", `<button aria-label="${L("行房", "Sex")}"`) : sexButton()}</div>` : periodBtn(x)}</div>`;
+const ring = (x, inner) => `<div class="ring" style="--p:${x.cycleDay && x.avg.cycle ? Math.min(100, x.cycleDay / x.avg.cycle * 100) : 0}"><div>${inner}</div></div>`;
+const ringText = (x, size) => `<div class="lab">${L("第", "Day")}</div><div class="big" style="font-size:${size}px">${x.cycleDay ?? "—"}</div><div class="lab">${L(`天 / ${x.avg.cycle ?? "—"}`, `of ${x.avg.cycle ?? "—"}`)}</div>`;
+const nextLine = x => x.pr ? L(`下次 ${md(x.pr.nextStart)}`, `Next: ${md(x.pr.nextStart)}`) : L("記錄 2 次以後會預測", "Log 2 periods to see a prediction");
+const daysLeft = x => !x.pr ? "" : x.left >= 0 ? L(`還有 ${x.left} 天`, `${x.left} ${x.left === 1 ? "day" : "days"} left`) : L(`已過 ${-x.left} 天`, `${-x.left} ${x.left === -1 ? "day" : "days"} late`);
+const fertileLine = x => x.pr ? L(`易孕期 ${sd(x.pr.fertileStart)}–${sd(x.pr.fertileEnd)}`, `Fertile ${sd(x.pr.fertileStart)}–${sd(x.pr.fertileEnd)}`) : "";
+const name = () => L("點點經期", "TapCycle");
+const num3 = x => `<div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center"><div><div class="lab">${x.label}</div><div class="big accent" style="font-size:30px">${x.num}</div></div><div><div class="lab">${L("平均週期", "Avg. cycle")}</div><div class="big" style="font-size:30px">${x.avg.cycle == null ? "—" : dd(x.avg.cycle)}</div></div><div><div class="lab">${L("平均經期", "Avg. period")}</div><div class="big" style="font-size:30px">${x.avg.length == null ? "—" : dd(x.avg.length)}</div></div></div>`;
+// Watch item 9: before, on, and after the predicted day must look different (wilson, 2026-12-03).
+const cmpText = x => {
+  const big = t => `<div style="font:700 17px/1 var(--font-num)">${t}</div>`, small = t => `<div style="font:600 9px/1.1 var(--font-ui)">${t}</div>`;
+  if (!x.pr) return big("—");
+  if (x.fertile) return big(L("易孕", "Fertile")).replace("17px", "13px") + small(L(`${x.left}天後`, `${x.left} days`));
+  if (x.left > 0) return big(x.left) + small(L("天後", "days"));
+  if (x.left === 0) return big(L("今天", "Due")).replace("17px", "13px") + small(L("預測日", "today"));
+  return big(`+${-x.left}`) + small(L("已過", "late"));
+};
+const short = x => x.pr ? (x.left === 0 ? L("今", "0") : Math.abs(x.left)) : "—";
+
+const WIDGETS = [
+  ["1. 小（170×170）：距離下次，加記錄按鈕（iOS 17 以上）。點按鈕以外的地方打開 App。", x => `<div class="w s" style="align-content:space-between"><div><div class="lab">${x.label}</div><div class="big accent" style="font-size:34px">${x.num}</div></div>${goBtn(x, true)}</div>`],
+  ["2. 小（170×170）：「今天來了」按鈕，不用打開 App 就能記錄（iOS 17 以上）。", x => `<div class="w s" style="align-content:space-between"><div><div class="lab">${x.label}</div><div class="big accent" style="font-size:34px">${x.num}</div></div>${goBtn(x)}</div>`],
+  ["3. 小（170×170）：圓環是這個週期走到第幾天。", x => `<div class="w s" style="padding:12px">${ring(x, ringText(x, 30))}</div>`],
+  ["4. 中（364×170）：距離下次，和接下來 14 天的顏色。", x => `<div class="w m" style="grid-template-columns:120px 1fr;gap:12px;align-items:center"><div><div class="lab">${x.label}</div><div class="big accent">${x.num}</div><div class="lab">${x.state}</div></div>${strip(today, 14, x.pr)}</div>`],
+  ["5. 中（364×170）：跟 App 上方一樣的三個數字，加「今天來了」按鈕。", x => `<div class="w m" style="gap:6px;align-content:space-between">${num3(x)}${goBtn(x)}</div>`],
+  ["6. 大（364×382）：這個月的月曆，顏色跟 App 一樣。", x => `<div class="w l" style="align-content:start;gap:8px"><div style="display:flex;justify-content:space-between"><b>${ym(parts(today).y, parts(today).m)}</b><span class="lab">${x.label} ${x.pr ? x.num.replace(/<[^>]+>/g, "") : ""}</span></div>${month(x.pr)}</div>`],
+  ["7. 大（364×382）：月曆，加「今天來了」按鈕。", x => `<div class="w l" style="grid-template-rows:auto 1fr auto;align-items:center;gap:6px"><div style="display:flex;justify-content:space-between"><b>${L(`${parts(today).m + 1}月`, MONTH[parts(today).m])}</b><span class="lab">${nextLine(x)}</span></div>${month(x.pr)}${goBtn(x)}</div>`],
+  ["8. 鎖定畫面，圓形（76×76）：距離下次的天數。鎖定畫面只有白色。", x => `<div class="acc circ"><div style="font-size:11px;opacity:.8">${L("下次", "Next")}</div><div style="font:700 24px/1 var(--font-num)">${short(x)}</div><div style="font-size:11px;opacity:.8">${L("天", "days")}</div></div>`],
+  ["9. 鎖定畫面，長方形（172×76）：下次經期和易孕期。", x => `<div class="acc rect"><b style="font-size:15px">${nextLine(x)}</b><span style="font-size:13px;opacity:.85">${daysLeft(x)}</span><span style="font-size:13px;opacity:.85">${fertileLine(x)}</span></div>`],
+  ["10. 鎖定畫面，一行字（257×26），在時間上方。", x => `<div class="acc inline">${x.pr ? L(`下次經期 ${md(x.pr.nextStart)}（${daysLeft(x)}）`, `Next period ${md(x.pr.nextStart)} (${daysLeft(x)})`) : nextLine(x)}</div>`],
+];
+const WATCH = [
+  ["1. App 第 1 頁（1 和 2 合併）：距離下次的大數字，加記錄按鈕。", x => `<div style="align-content:center;text-align:center;display:grid;gap:${sexBtn ? 4 : 8}px"><div class="lab">${x.label}</div><div class="big pink" style="font-size:${sexBtn ? 34 : 42}px">${x.num}</div>${goBtn(x, false, true)}</div>`],
+  ["2. App：一個大按鈕「今天來了」，在手錶上記錄。", x => `<div style="display:grid;align-content:center;gap:${sexBtn ? 6 : 14}px;text-align:center"><div class="lab">${x.label} ${x.pr ? x.num.replace(/<[^>]+>/g, "") : ""}</div>${goBtn(x, false, true)}${sexBtn ? "" : `<div class="lab">${btnMode === "A" ? L("每按一次換經量", "Each tap changes the flow") : L("再按一次取消", "Tap again to undo")}</div>`}</div>`],
+  ["3. App：圓環是這個週期走到第幾天。", x => `<div style="display:grid;place-items:center;padding:10px">${ring(x, ringText(x, 40))}</div>`],
+  ["4. App：這 7 天。上方切換經期／行房，點日期就記錄，跟 iPhone App 一樣：經期每點一次換經量（少 → 中 → 多 → 取消），行房點一次加愛心、再點取消。", x => `<div style="display:grid;align-content:center;gap:8px">${wSwitch()}<div><div class="lab">${x.label}</div><div class="big pink" style="font-size:30px">${x.num}</div></div>${strip(today - parts(today).w, 7, x.pr, true, false, true)}<div class="lab">${wHint()}</div></div>`],
+  ["5. App 第 2 頁：月曆。上方切換經期／行房，點日期就記錄，跟 iPhone App 一樣。格子放大到約 24×23 點，所以經量的點也放得下。按 ‹ › 換月份；真的手錶上也可以轉數位錶冠換月份（在這裡用滑鼠滾輪試）。手錶上好不好點：沒有數據，要裝到手錶試。", x => `<div style="display:grid;align-content:start;gap:3px;padding-top:0"><div style="display:grid;grid-template-columns:auto auto auto 1fr;align-items:center;gap:2px">${wArrow(-1, "‹")}<b style="font-size:13px;min-width:34px;text-align:center;white-space:nowrap">${wMonthName()}</b>${wArrow(1, "›")}${wSwitch()}</div>${month(x.pr, false, true, watchMonth).replaceAll("height:26px", "height:23px").replace('class="strip"', 'class="strip" style="gap:2px"')}</div>`],
+  ["6. App：清單（下次、易孕期、平均週期、平均經期）。", x => `<div style="display:grid;align-content:center;gap:0;padding-top:10px"><div class="row"><span class="lab">${L("下次", "Next")}</span><b class="pink">${x.pr ? md(x.pr.nextStart) : "—"}</b></div><div class="row"><span class="lab">${L("易孕期", "Fertile")}</span><b>${x.pr ? `${sd(x.pr.fertileStart)}–${sd(x.pr.fertileEnd)}` : "—"}</b></div><div class="row"><span class="lab">${L("平均週期", "Avg. cycle")}</span><b>${x.avg.cycle == null ? "—" : dd(x.avg.cycle)}</b></div><div class="row" style="border:0"><span class="lab">${L("平均經期", "Avg. period")}</span><b>${x.avg.length == null ? "—" : dd(x.avg.length)}</b></div></div>`],
+  ["7. 智慧型堆疊小工具（194×80.5）：距離下次。", x => `<div style="display:grid;align-content:center;gap:8px"><div style="text-align:center;font:600 30px/1 var(--font-num)">10:09</div><div class="stack" style="height:80.5px;align-content:center"><div class="lab">${name()} · ${x.label}</div><div style="font:700 26px/1 var(--font-num)" class="pink">${x.num}</div></div></div>`],
+  ["8. 智慧型堆疊小工具（194×80.5）：下次和易孕期，加 7 天顏色。", x => `<div style="display:grid;align-content:center;gap:8px"><div style="text-align:center;font:600 30px/1 var(--font-num)">10:09</div><div class="stack" style="height:80.5px;align-content:center;gap:4px"><div style="display:flex;justify-content:space-between;font-size:13px"><b class="pink">${nextLine(x)}</b><span class="lab">${x.state}</span></div>${strip(today, 7, x.pr, false).replaceAll('class="strip"', 'class="strip" style="gap:3px"')}</div></div>`],
+  ["9. 錶面複雜功能：圓形。預測日前：粉紅框，寫「12 天後」。易孕期：綠色虛線框，大字「易孕」，小字是離下次經期幾天。預測當天：寫「今天」。過了預測日：整個填滿粉紅色，寫「+3 已過」。", x => `<div class="face"><div class="time">10:09</div><div class="cmp" style="left:14px;bottom:18px;width:50px;height:50px;border-radius:50%;border:3px ${x.fertile ? "dashed #a8c49a" : "solid #f08aa0"}${x.pr && x.left <= 0 ? ";background:#f08aa0;color:#000" : ""}">${cmpText(x)}</div><div class="cmp" style="right:14px;bottom:18px;width:50px;height:50px;border-radius:50%;background:#fff2"><span style="font-size:11px">${L("天氣", "Weather")}</span></div></div>`],
+  ["10. 錶面複雜功能：角落量表，加上方一行字。", x => `<div class="face"><div class="cmp" style="left:56px;right:18px;top:16px;font-size:12px;white-space:nowrap"><span class="pink">${x.pr ? `${L("下次", "Next")} ${sd(x.pr.nextStart)} · ${Math.max(0, x.left)}${L(" 天", "d")}` : name()}</span></div><div class="time">10:09</div><div class="cmp" style="left:18px;top:18px;width:40px;height:40px;border-radius:50%;background:conic-gradient(from 225deg,#f08aa0 ${x.cycleDay && x.avg.cycle ? Math.min(90, x.cycleDay / x.avg.cycle * 90) : 0}deg,#fff3 0 90deg,transparent 0)"><div style="width:30px;height:30px;border-radius:50%;background:#000;display:grid;place-items:center;font:700 13px/1 var(--font-num)">${x.cycleDay ?? "—"}</div></div></div>`],
+];
+// wilson picked these: widgets 1 and 5 (2026-12-02). Watch 1 (1 and 2 together), 5, 7, 9 (2026-12-03).
+const W_KEEP = [0, 4], A_KEEP = [0, 4, 6, 8];
+let wPick = 0, aPick = 0;
+function drawExtras() {
+  const x = st(), t = parts(today);
+  $("wNote").textContent = WIDGETS[wPick][0];
+  const lock = wPick >= 7;
+  const date = L(`${t.m + 1}月${t.d}日 星期${"日一二三四五六"[t.w]}`, `${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][t.w]}, ${MON[t.m]} ${t.d}`);
+  $("wWall").className = "wall" + (lock ? " lock" : "");
+  $("wWall").innerHTML = (lock ? `<div><div class="date">${date}</div>${wPick === 9 ? WIDGETS[9][1](x) : ""}<div class="clock">9:41</div></div>` : "") + (lock && wPick === 9 ? "" : WIDGETS[wPick][1](x));
+  $("aNote").textContent = WATCH[aPick][0];
+  $("aScreen").innerHTML = WATCH[aPick][1](x);
+  for (const b of document.querySelectorAll("[data-log]")) b.onclick = () => { if ($("app").hidden) load("full"); toggle(today, wordFor(today, st().pr), btnMode === "A", true); };
+  for (const e of $("aScreen").querySelectorAll("[data-day]")) e.onclick = e.onkeydown = ev => {
+    if (ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return;
+    const n = +e.dataset.day; if ($("app").hidden) load("full");
+    if (watchMode === "sex") toggleSex(n); else toggle(n, wordFor(n, st().pr), true, true);
+  };
+  for (const b of $("aScreen").querySelectorAll("[data-wmonth]")) b.onclick = () => { watchMonth += +b.dataset.wmonth; drawExtras(); };
+  for (const b of $("aScreen").querySelectorAll("[data-wmode]")) b.onclick = () => { watchMode = b.dataset.wmode; drawExtras(); };
+  for (const b of document.querySelectorAll("[data-sex]")) b.onclick = () => { if ($("app").hidden) load("full"); toggleSex(today); };
+  $("bNote").textContent = btnMode === "A" ? "A：沒記錄時按「今天來了」＝經量少。之後每按一次：中 → 多 → 取消，跟 App 一樣。一顆按鈕同時寫今天現在的經量（大字）和按一下會變成什麼（小字）。" : "B：按「今天來了」記錄（經量少），再按一次就取消。按鈕上也會寫今天的經量（在 App 裡選的）。要改經量要打開 App。";
+  for (const b of $("bSeg").children) b.setAttribute("aria-pressed", b.dataset.b === btnMode);
+  for (const b of $("xSeg").children) b.setAttribute("aria-pressed", b.dataset.x === (sexBtn ? "1" : "0"));
+  for (const b of $("wSeg").children) b.setAttribute("aria-pressed", +b.dataset.n === wPick);
+  for (const b of $("aSeg").children) b.setAttribute("aria-pressed", +b.dataset.n === aPick);
+}
+// The mouse wheel stands for the Digital Crown on watch page 5.
+let crown = 0;
+$("aScreen").addEventListener("wheel", e => {
+  if (aPick !== 4) return;
+  e.preventDefault(); crown += e.deltaY;
+  if (Math.abs(crown) > 60) { watchMonth += crown > 0 ? 1 : -1; crown = 0; drawExtras(); }
+}, { passive: false });
+for (const b of $("bSeg").children) b.onclick = () => { btnMode = b.dataset.b; drawExtras(); };
+for (const b of $("xSeg").children) b.onclick = () => { sexBtn = b.dataset.x === "1"; drawExtras(); };
+for (const [seg, keep, set] of [["wSeg", W_KEEP, n => wPick = n], ["aSeg", A_KEEP, n => aPick = n]])
+  keep.forEach(n => { const b = document.createElement("button"); b.type = "button"; b.dataset.n = n; b.textContent = n + 1; b.onclick = () => { set(n); drawExtras(); }; $(seg).append(b); });
+const baseRender = render;
+render = function () { baseRender(); drawExtras(); };
+// Flow: 10 designs with fixed sample data. Day → flow: 0 not given, 1 light, 2 medium, 3 heavy.
+const FLOW = { 1: 2, 2: 3, 3: 3, 4: 2, 5: 1, 6: 0 }, FERT = [10, 11, 12, 13, 14], MTODAY = 6;
+const fw = () => [L("少", "Light"), L("中", "Medium"), L("多", "Heavy")];
+// Not given: the normal period color. Light and medium: lighter. Heavy: darker.
+const shade = f => f === 3 ? "color-mix(in srgb, var(--logged) 70%, #000)" : f === 0 ? "var(--logged)" : `color-mix(in srgb, var(--logged) ${[0, 35, 65][f]}%, #fff)`;
+const drop = f => `<svg viewBox="0 0 10 14" style="width:${[0, 6, 8, 11][f]}px;height:${[0, 8, 11, 15][f]}px;fill:currentColor;margin-top:2px"><path d="M5 0C5 0 0 6 0 9a5 5 0 0 0 10 0C10 6 5 0 5 0z"/></svg>`;
+function mcal(style = "dots", sel = 0) {
+  let h = '<div class="mcal">';
+  for (const w of WD()) h += `<span class="wd">${w}</span>`;
+  for (let d = 1; d <= 14; d++) {
+    const f = FLOW[d], fert = FERT.includes(d);
+    let c = "d" + (d === MTODAY ? " today" : "") + (d === sel ? " sel" : ""), st = "", inner = `${d}`;
+    if (f != null && style === "shade") st = `background:${shade(f)};color:${f === 1 ? "var(--fg)" : "#fff"}`;
+    else if (f != null) {
+      c += " c-logged";
+      if (f && style === "dots") inner += `<span class="dots">${"●".repeat(f)}${"○".repeat(3 - f)}</span>`;
+      if (f && style === "text") inner += `<span style="font-size:10px;margin-top:2px">${fw()[f - 1]}</span>`;
+      if (f && style === "drop") inner += drop(f);
+    } else if (fert) c += " c-fertile";
+    h += `<span class="${c}" style="${st}">${inner}</span>`;
+  }
+  return h + "</div>";
+}
+const legend = style => `<div class="lab">${{ dots: L("●＝經量（1 到 3 個點）　沒有點＝沒選", "● = flow (1 to 3 dots) · No dots = not given"), shade: L("顏色越深＝經量越多　原本的紅色＝沒選", "Darker = heavier flow · Normal red = not given"), text: L("格子裡直接寫 少／中／多", "The box shows Light, Medium or Heavy"), drop: L("水滴越大＝經量越多", "Bigger drop = heavier flow") }[style]}</div>`;
+const chips = (items, on = -1) => `<div class="chips">${items.map((t, i) => `<span class="${i === on ? "on" : ""}">${t}</span>`).join("")}</div>`;
+const mhead = () => `<h3>${L("12月", "December")}</h3>`;
+const sheet = inner => `<div class="msheet">${inner}</div>`;
+const MORE = [
+  ["1. 點一下記錄經期以後，下面跳出「經量？少 中 多」，3 秒內可以選，不選就是「未指定」。看：格子裡 1 到 3 個點。", () => `${mhead()}${mcal("dots", 6)}${legend("dots")}${sheet(`<b>${L("12月6日：有月經", "Dec 6: period logged")}</b><div class="lab">${L("經量？（可以不選）", "Flow? (optional)")}</div>${chips(fw())}`)}`],
+  ["2. 再點同一天就換經量：有（未指定）→ 少 → 中 → 多 → 取消。看：格子裡的點。", () => `${mhead()}${mcal("dots")}${legend("dots")}<div class="lab" style="text-align:center">${L("每點一下：有 → 少 → 中 → 多 → 取消", "Each tap: Logged → Light → Medium → Heavy → Off")}</div>`],
+  ["3. 點一下照舊記錄。長按日期跳出小卡選經量。看：格子裡的點。", () => `${mhead()}${mcal("dots", 2)}${legend("dots")}${sheet(`<b>${L("12月2日", "Dec 2")}</b><div class="lab">${L("經量", "Flow")}</div>${chips([L("未指定", "Not given"), ...fw()], 3)}`)}`],
+  ["4. 點日期打開當天的卡片，選 沒有／少／中／多。記錄經期要多點一步。看：格子裡的點。", () => `${mhead()}${mcal("dots", 6)}${legend("dots")}${sheet(`<b>${L("12月6日", "Dec 6")}</b><div class="lab">${L("今天有月經嗎？", "Period today?")}</div>${chips([L("沒有", "No"), ...fw()])}`)}`],
+  ["5. 月曆上方放「今天」卡片，按 少／中／多 就記錄今天（也算記錄經期）。過去的日子用月曆改。看：格子裡的點。", () => `<div style="background:var(--bg);border-radius:18px;padding:12px;display:grid;gap:8px"><b>${L("今天 12月6日：經量？", "Today, Dec 6: flow?")}</b>${chips(fw())}</div>${mhead()}${mcal("dots")}${legend("dots")}`],
+  ["6. 月曆下方選「筆」：少／中／多，再點日期就塗上去。看：格子顏色深淺。", () => `${mhead()}${mcal("shade")}${legend("shade")}<div style="display:grid;gap:6px"><div class="lab">${L("用這支筆點日期", "Tap days with this pen")}</div>${chips(fw(), 2)}</div>`],
+  ["7. 跟 2 一樣再點就換經量。看：格子顏色深淺，不加點，畫面最乾淨。", () => `${mhead()}${mcal("shade")}${legend("shade")}<div class="lab" style="text-align:center">${L("每點一下：有 → 少 → 中 → 多 → 取消", "Each tap: Logged → Light → Medium → Heavy → Off")}</div>`],
+  ["8. 跟 1 一樣點完再選。看：格子裡直接寫字，不用看圖例。", () => `${mhead()}${mcal("text")}${legend("text")}`],
+  ["9. 跟 1 一樣點完再選。看：大小不同的水滴。", () => `${mhead()}${mcal("drop")}${legend("drop")}`],
+  ["10. 上方多一條「這次經期」：每天一根柱子，高度是經量。記錄方式跟 1 一樣。", () => `<div style="background:var(--bg);border-radius:18px;padding:12px;display:grid;gap:6px"><b>${L("這次經期 12月1日起", "This period, from Dec 1")}</b><div style="display:flex;align-items:end;gap:8px;height:60px">${[1, 2, 3, 4, 5, 6].map(d => `<div style="flex:1;display:grid;gap:2px;justify-items:center"><div style="width:100%;border-radius:6px;background:var(--logged);height:${[8, 18, 34, 50][FLOW[d]]}px;opacity:${FLOW[d] ? 1 : .35}"></div><span class="lab">${d}</span></div>`).join("")}</div><div class="lab">${L("6 日沒選經量（淡色）", "Dec 6: flow not given (light color)")}</div></div>${mhead()}${mcal("dots")}`],
+];
+let mPick = 0;
+function drawMore() {
+  $("mNote").textContent = MORE[mPick][0];
+  $("mScreen").innerHTML = MORE[mPick][1]();
+  for (const b of $("mSeg").children) b.setAttribute("aria-pressed", +b.dataset.n === mPick);
+}
+MORE.forEach((_, n) => { const b = document.createElement("button"); b.type = "button"; b.dataset.n = n; b.textContent = n + 1; b.onclick = () => { mPick = n; drawMore(); }; $("mSeg").append(b); });
+const baseRender2 = render;
+render = function () { baseRender2(); drawMore(); };
+// Looks the user can pick in About. The first is the original. The others are the 15 looks of style-options.html.
+const LOOKS15 = {
+  morandi: [
+    ["M1 霧玫瑰", "灰粉色底，經期是灰玫瑰色。", { screen: "#e6dbd6", fg: "#3f3431", muted: "#6e605b", line: "#cbbab3", accent: "#7d5550", logged: "#9c6f6c", fertile: "#7f8f80", pred: "#f3ebe7", well: "#d6c8c1", chip: "#f6f0ed" }, "#efe7e3"],
+    ["M2 鼠尾草", "灰綠色底，經期是暗紅灰。", { screen: "#dfe2d9", fg: "#343a32", muted: "#5f665c", line: "#c3c8bb", accent: "#6e4f4b", logged: "#956b67", fertile: "#6f8071", pred: "#eef0ea", well: "#cdd2c5", chip: "#f3f5ef" }, "#eaece5"],
+    ["M3 霧藍灰", "藍灰色底，經期是灰紫紅。", { screen: "#dde1e6", fg: "#30363d", muted: "#5b636c", line: "#c2c8d0", accent: "#6a4f5c", logged: "#93707d", fertile: "#6f8388", pred: "#edf0f3", well: "#cad0d8", chip: "#f3f5f8" }, "#e8ebef"],
+    ["M4 燕麥陶土", "燕麥色底，經期是陶土色。", { screen: "#e8e0d5", fg: "#3d332b", muted: "#6a5e53", line: "#cfc2b2", accent: "#7a4b38", logged: "#9a6a56", fertile: "#7d8270", pred: "#f4efe8", well: "#d9cebf", chip: "#f8f4ef" }, "#f0eae2"],
+    ["M5 灰薰衣草", "淡紫灰底，經期是灰莓色。", { screen: "#e2dde6", fg: "#38323d", muted: "#655d6b", line: "#c9c1cf", accent: "#6d4a5e", logged: "#946a80", fertile: "#77867b", pred: "#f0edf3", well: "#d1cad8", chip: "#f6f3f8" }, "#ebe7ee"],
+  ],
+  matte: [
+    ["A1 啞光暖棕", "現在的顏色，降低彩度，平塗。", { screen: "#d8c2b2", fg: "#3a2a1e", muted: "#5c4738", line: "#c1a895", accent: "#6c3a22", logged: "#9c5160", fertile: "#66695a", pred: "#f3e4d8", well: "#c9b09d", chip: "#efe3d9", grain: ".22" }, "#efe6de"],
+    ["A2 啞光炭灰（深色）", "深炭灰底，適合晚上看。", { screen: "#2d2a28", fg: "#ece6e1", muted: "#b3aaa3", line: "#4a4542", accent: "#e6a5a9", logged: "#b45f6c", fertile: "#7c8a76", pred: "#3c3735", well: "#3b3734", chip: "#4a4542", onLogged: "#ffffff", grain: ".35" }, "#1f1d1c"],
+    ["A3 啞光奶油", "很淺的奶油色，對比最高。", { screen: "#f1ebe2", fg: "#2f2822", muted: "#5d544c", line: "#ddd3c6", accent: "#8a3f2c", logged: "#a14a55", fertile: "#5f6b55", pred: "#fbf7f1", well: "#e4dbcf", chip: "#ffffff", grain: ".14" }, "#f8f4ee"],
+    ["A4 啞光赤陶", "赤陶色經期，暖灰底。", { screen: "#e2d6cc", fg: "#3a2d25", muted: "#64554a", line: "#cdbcae", accent: "#8b3f28", logged: "#a6533c", fertile: "#6a7060", pred: "#f2e9e1", well: "#d3c4b6", chip: "#f6efe9", grain: ".2" }, "#eee6df"],
+    ["A5 啞光石墨綠", "石頭灰底，經期是深莓紅。", { screen: "#d9dbd5", fg: "#2b2f2a", muted: "#565c55", line: "#c0c4bc", accent: "#7a2f42", logged: "#8f3d52", fertile: "#55664f", pred: "#eceee9", well: "#c8cbc3", chip: "#f2f3f0", grain: ".2" }, "#e6e8e3"],
+  ],
+  frost: [
+    ["F1 磨砂暖棕", "現在的顏色，加砂粒。", { screen: "#d9c3b3", fg: "#3a2a1e", muted: "#5c4738", line: "#c1a895", accent: "#6c3a22", logged: "#9c5160", fertile: "#66695a", pred: "#f3e4d8", well: "#c9b09d", chip: "#efe3d9" }, "#efe6de"],
+    ["F2 磨砂霧粉", "灰粉色底，砂粒比較明顯。", { screen: "#e3d2cf", fg: "#3d2f2d", muted: "#64524f", line: "#c9b3af", accent: "#7d3f45", logged: "#9a4b5b", fertile: "#647060", pred: "#f4ebe9", well: "#d4bfbb", chip: "#f6efed", grain: ".75" }, "#f0e8e6"],
+    ["F3 磨砂黑（深色）", "深灰黑底，像磨砂黑手機背蓋。", { screen: "#2a2828", fg: "#eeeae8", muted: "#b5aeab", line: "#444040", accent: "#e8a2ab", logged: "#b0596a", fertile: "#77876f", pred: "#3a3636", well: "#373434", chip: "#4a4646", onLogged: "#ffffff", onPred: "#eeeae8", grain: ".7" }, "#1c1b1b"],
+    ["F4 磨砂鼠尾草", "灰綠底，經期是莓紅。", { screen: "#d7ddd3", fg: "#2c332b", muted: "#556053", line: "#bcc5b8", accent: "#7a3445", logged: "#8f4458", fertile: "#56694f", pred: "#ebefe8", well: "#c6cec1", chip: "#f2f5f0" }, "#e7ebe4"],
+    ["F5 磨砂白", "接近白色，砂粒很細，最安靜。", { screen: "#efedea", fg: "#2b2826", muted: "#57524e", line: "#dcd7d2", accent: "#8b3a48", logged: "#a04656", fertile: "#5d6c5c", pred: "#faf8f6", well: "#e2ded9", chip: "#ffffff", grain: ".45" }, "#f7f5f3"],
+  ],
+};
+const lum = hex => { const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const best = bg => ratio("#ffffff", bg) >= ratio("#2b2522", bg) ? "#ffffff" : "#2b2522";
+const ORIGINAL = ["原本", "", { screen: "#ddbea9", fg: "#3a2a1e", muted: "#5c4738", line: "#c9a68e", accent: "#74381d", logged: "#a8475a", onLogged: "#ffffff", fertile: "#6b705c", onFertile: "#ffffff", pred: "#ffe8d6", onPred: "#6e3f26" }, "#ffe8d6"];
+const THEMES = [["original", ORIGINAL], ...Object.entries(LOOKS15).flatMap(([kind, list]) => list.map(t => [kind, t]))];
+const GROUP = { original: ["原本", "Original"], morandi: ["莫蘭迪", "Morandi"], matte: ["啞光霧面", "Matte"], frost: ["磨砂", "Frosted"] };
+// The default look is M4 (wilson's pick, 2026-12-02). A new key, so an earlier pick does not hide the new default.
+const DEFAULT_THEME = 4;
+let themeAt = DEFAULT_THEME;
+try { const saved = localStorage.getItem("look"); if (saved != null) themeAt = +saved; } catch (e) {}
+function setTheme(i) {
+  themeAt = i;
+  const [kind, [, , v, stage]] = THEMES[i], r = document.documentElement.style;
+  const on = { "--bg": stage, "--screen": v.screen, "--fg": v.fg, "--muted": v.muted, "--line": v.line, "--accent": v.accent, "--logged": v.logged, "--edge": v.logged,
+    "--on-logged": v.onLogged || best(v.logged), "--fertile": v.fertile, "--on-fertile": v.onFertile || best(v.fertile), "--pred": v.pred, "--on-pred": v.onPred || v.fg, "--focus": v.fg,
+    "--well": v.well || "", "--chip": v.chip || "", "--chip-shadow": kind === "matte" ? "none" : "", "--grain": v.grain || "" };
+  for (const [k, x] of Object.entries(on)) x ? r.setProperty(k, x) : r.removeProperty(k);
+  document.querySelector(".phone").classList.toggle("grain", kind === "frost");
+  try { localStorage.setItem("look", i); } catch (e) {}
+  drawThemes();
+}
+function drawThemes() {
+  const box = $("themes"); box.innerHTML = "";
+  let group;
+  THEMES.forEach(([kind, [name, , v]], i) => {
+    if (!group || group.dataset.kind !== kind) { group = document.createElement("optgroup"); group.label = L(...GROUP[kind]); group.dataset.kind = kind; box.append(group); }
+    const o = document.createElement("option");
+    o.value = i; o.textContent = kind === "original" ? L("原本", "Original") : name.split(" ")[1];
+    group.append(o);
+  });
+  box.value = themeAt;
+  const [, [, , v]] = THEMES[themeAt];
+  $("themeSw").style.cssText = `--a:${v.screen};--b:${v.logged}`;
+}
+$("themes").onchange = e => setTheme(+e.target.value);
+// Switch the language of the product text.
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = L("zh-Hant", "en");
+  for (const el of document.querySelectorAll("[data-en]")) { if (el.dataset.zh == null) el.dataset.zh = el.innerHTML; el.innerHTML = L(el.dataset.zh, el.dataset.en); }
+  for (const el of document.querySelectorAll("[data-en-label]")) { if (el.dataset.zhLabel == null) el.dataset.zhLabel = el.getAttribute("aria-label"); el.setAttribute("aria-label", L(el.dataset.zhLabel, el.dataset.enLabel)); }
+  for (const b of $("langSeg").children) b.setAttribute("aria-pressed", b.dataset.lang === l);
+  $("langApp").value = l;
+  idle(); render(); drawThemes();
+  if (!$("pickShade").hidden) showPick();
+  if (!$("coach").hidden) coach(coachAt, true);
+}
+for (const b of $("langSeg").children) b.onclick = () => setLang(b.dataset.lang);
+$("langApp").onchange = e => setLang(e.target.value);
+$("flowOn").onchange = e => { flowOn = e.target.checked; document.body.classList.toggle("noflow", !flowOn); idle(); render(); drawExtras(); };
+$("sexOn").onchange = e => { sexOn = e.target.checked; document.body.classList.toggle("nosex", !sexOn); if (!sexOn) { setMode("period"); watchMode = "period"; } idle(); render(); drawExtras(); };
+setLang("zh");
+setTheme(themeAt < THEMES.length ? themeAt : DEFAULT_THEME);
+</script>
+<script>
+// Demo: the landing page sets demo.html#en or #zh to pick the language.
+const demoLang = () => setLang(location.hash === "#en" ? "en" : "zh");
+if (location.hash === "#en") demoLang();
+addEventListener("hashchange", demoLang);
+</script>
